@@ -19,64 +19,74 @@ class Header extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-      color: Colors.transparent,
+      height: 48,
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      decoration: const BoxDecoration(
+        color: AppColors.surface,
+        border: Border(
+          bottom: BorderSide(color: Color(0xFFF1F5F9), width: 1),
+        ),
+      ),
       child: Row(
         children: [
           if (onMenuPressed != null) ...[
             IconButton(
-              icon: const Icon(Icons.menu, size: 20),
+              padding: EdgeInsets.zero,
+              constraints: const BoxConstraints(),
+              icon: const Icon(Icons.menu, size: 18),
               onPressed: onMenuPressed,
             ),
             const SizedBox(width: 8),
           ],
           Column(
+            mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const Text(
                 'Welcome back, Admin',
                 style: TextStyle(
-                  fontSize: 18,
+                  fontSize: 14,
                   fontWeight: FontWeight.bold,
                   color: AppColors.textPrimary,
                 ),
               ),
-              const SizedBox(height: 2),
+              const SizedBox(height: 1),
               Text(
                 DateFormatter.formatHeaderDate(),
                 style: const TextStyle(
-                  fontSize: 11,
+                  fontSize: 10,
                   color: AppColors.textSecondary,
                 ),
               ),
             ],
           ),
           const Spacer(),
-          // Search Box
+
+          // Search Input Box (Width 200px, Height 32px, Font size 11px, borderRadius 16px)
           Container(
             width: 200,
-            height: 34,
+            height: 32,
             decoration: BoxDecoration(
-              color: AppColors.surface,
-              borderRadius: BorderRadius.circular(6),
+              color: AppColors.background,
+              borderRadius: BorderRadius.circular(16),
               border: Border.all(color: AppColors.border),
             ),
             child: TextField(
               onChanged: onSearchChanged,
-              style: const TextStyle(fontSize: 12),
+              style: const TextStyle(fontSize: 11),
               decoration: InputDecoration(
                 hintText: 'Search anything...',
                 hintStyle: const TextStyle(
                   color: AppColors.textMuted,
-                  fontSize: 12,
+                  fontSize: 11,
                 ),
                 contentPadding: const EdgeInsets.symmetric(vertical: 6),
                 border: InputBorder.none,
                 prefixIcon: UnconstrainedBox(
                   child: SvgPicture.asset(
                     AppAssets.search,
-                    width: 14,
-                    height: 14,
+                    width: 13,
+                    height: 13,
                     colorFilter: const ColorFilter.mode(
                       AppColors.textSecondary,
                       BlendMode.srcIn,
@@ -87,14 +97,17 @@ class Header extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 12),
+
           // Notification Bell
           Stack(
             children: [
               IconButton(
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints(),
                 icon: SvgPicture.asset(
                   AppAssets.notification,
-                  width: 18,
-                  height: 18,
+                  width: 16,
+                  height: 16,
                 ),
                 onPressed: () {
                   ScaffoldMessenger.of(context).showSnackBar(
@@ -103,8 +116,8 @@ class Header extends StatelessWidget {
                 },
               ),
               Positioned(
-                right: 8,
-                top: 8,
+                right: 0,
+                top: 0,
                 child: Container(
                   width: 6,
                   height: 6,
@@ -116,8 +129,9 @@ class Header extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(width: 8),
-          // Admin Profile Avatar
+          const SizedBox(width: 12),
+
+          // User Avatar (CircleAvatar radius 16px)
           PopupMenuButton<String>(
             onSelected: (val) {
               if (val == 'logout' && onLogout != null) {
@@ -135,7 +149,7 @@ class Header extends StatelessWidget {
                   children: [
                     Icon(Icons.person_outline, size: 16),
                     SizedBox(width: 8),
-                    Text('Admin Profile', style: TextStyle(fontSize: 12)),
+                    Text('Admin Profile', style: TextStyle(fontSize: 11)),
                   ],
                 ),
               ),
@@ -146,7 +160,7 @@ class Header extends StatelessWidget {
                   children: [
                     Icon(Icons.logout, size: 16, color: AppColors.error),
                     SizedBox(width: 8),
-                    Text('Log Out', style: TextStyle(fontSize: 12, color: AppColors.error)),
+                    Text('Log Out', style: TextStyle(fontSize: 11, color: AppColors.error)),
                   ],
                 ),
               ),
@@ -156,9 +170,9 @@ class Header extends StatelessWidget {
                 const CircleAvatar(
                   radius: 16,
                   backgroundColor: AppColors.primaryLight,
-                  child: Icon(Icons.person, color: AppColors.primary, size: 18),
+                  child: Icon(Icons.person, color: AppColors.primary, size: 16),
                 ),
-                const SizedBox(width: 6),
+                const SizedBox(width: 4),
                 SvgPicture.asset(
                   AppAssets.chevronDown,
                   width: 10,

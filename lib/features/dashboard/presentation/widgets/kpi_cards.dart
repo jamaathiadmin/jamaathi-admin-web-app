@@ -73,7 +73,7 @@ class KpiCards extends StatelessWidget {
             itemCount: items.length,
             gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: crossAxisCount,
-              mainAxisExtent: 76,
+              mainAxisExtent: 68,
               crossAxisSpacing: 8,
               mainAxisSpacing: 8,
             ),
@@ -86,8 +86,8 @@ class KpiCards extends StatelessWidget {
 
   Widget _buildCard(_KpiData item) {
     return Container(
-      height: 76,
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      height: 68,
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(10),
@@ -95,11 +95,12 @@ class KpiCards extends StatelessWidget {
       ),
       child: Row(
         children: [
+          // Left 36x36px Icon Box (Color(0xFFEFF6FF), borderRadius: 8px)
           Container(
             width: 36,
             height: 36,
             decoration: BoxDecoration(
-              color: AppColors.primaryLight,
+              color: const Color(0xFFEFF6FF),
               borderRadius: BorderRadius.circular(8),
             ),
             child: UnconstrainedBox(
@@ -119,7 +120,9 @@ class KpiCards extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: 12),
+
+          // Title (11.5px), Value (18px bold)
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -128,48 +131,40 @@ class KpiCards extends StatelessWidget {
                 Text(
                   item.title,
                   style: const TextStyle(
-                    fontSize: 11,
+                    fontSize: 11.5,
                     color: AppColors.textSecondary,
                     fontWeight: FontWeight.w500,
                   ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
-                const SizedBox(height: 2),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      item.value,
-                      style: const TextStyle(
-                        fontSize: 17,
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.textPrimary,
-                      ),
-                    ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 5,
-                        vertical: 2,
-                      ),
-                      decoration: BoxDecoration(
-                        color: item.isPositive
-                            ? AppColors.successLight
-                            : AppColors.errorLight,
-                        borderRadius: BorderRadius.circular(4),
-                      ),
-                      child: Text(
-                        item.change,
-                        style: TextStyle(
-                          fontSize: 10,
-                          fontWeight: FontWeight.bold,
-                          color: item.isPositive
-                              ? AppColors.success
-                              : AppColors.error,
-                        ),
-                      ),
-                    ),
-                  ],
+                const SizedBox(height: 1),
+                Text(
+                  item.value,
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.textPrimary,
+                  ),
                 ),
               ],
+            ),
+          ),
+
+          // Right Trend Badge (+12% / -08%)
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+            decoration: BoxDecoration(
+              color: item.isPositive ? AppColors.successBg : AppColors.errorBg,
+              borderRadius: BorderRadius.circular(4),
+            ),
+            child: Text(
+              item.change,
+              style: TextStyle(
+                fontSize: 10.5,
+                fontWeight: FontWeight.bold,
+                color: item.isPositive ? AppColors.successText : AppColors.errorText,
+              ),
             ),
           ),
         ],

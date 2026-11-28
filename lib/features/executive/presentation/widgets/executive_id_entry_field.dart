@@ -51,7 +51,7 @@ class _ExecutiveIdEntryFieldState extends State<ExecutiveIdEntryField> {
               onSubmitted: (_) => _submit(),
               style: const TextStyle(fontSize: 12, color: AppColors.textPrimary, fontWeight: FontWeight.w500),
               decoration: const InputDecoration(
-                hintText: 'Executive ID...',
+                hintText: 'Enter Masjid ID',
                 hintStyle: TextStyle(color: AppColors.textMuted, fontSize: 11),
                 contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                 border: InputBorder.none,

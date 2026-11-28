@@ -65,26 +65,24 @@ class _DashboardPageState extends State<DashboardPage> {
   }
 
   void _showAddExecutiveDialog() {
-    showDialog(
+    ExecutiveDialog.showSidePanel(
       context: context,
-      builder: (dlgContext) => ExecutiveDialog(
-        onSubmit: (exec) {
-          context.read<DashboardBloc>().add(
-                AddExecutiveSubmittedEvent(
-                  name: exec['name']!,
-                  email: exec['email']!,
-                  phone: exec['phone']!,
-                  location: exec['location']!,
-                ),
-              );
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text('Executive ${exec['name']} added successfully!'),
-              backgroundColor: AppColors.success,
-            ),
-          );
-        },
-      ),
+      onSubmit: (exec) {
+        context.read<DashboardBloc>().add(
+              AddExecutiveSubmittedEvent(
+                name: exec['name']!,
+                email: exec['email']!,
+                phone: exec['phone']!,
+                location: exec['location']!,
+              ),
+            );
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Executive ${exec['name']} added successfully!'),
+            backgroundColor: AppColors.success,
+          ),
+        );
+      },
     );
   }
 
@@ -151,7 +149,7 @@ class _DashboardPageState extends State<DashboardPage> {
                         }).toList();
 
                         return SingleChildScrollView(
-                          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                          padding: const EdgeInsets.all(16),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
@@ -171,14 +169,6 @@ class _DashboardPageState extends State<DashboardPage> {
                                 },
                                 onExecutiveIdSubmitted: _openExecutiveDetail,
                                 onAddExecutivePressed: _showAddExecutiveDialog,
-                                onExportPressed: () {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(
-                                      content: Text('Exporting CSV data...'),
-                                      backgroundColor: AppColors.primary,
-                                    ),
-                                  );
-                                },
                               ),
                               const SizedBox(height: 20),
 
@@ -237,13 +227,6 @@ class _DashboardPageState extends State<DashboardPage> {
                                   context.read<DashboardBloc>().add(
                                         FilterChangedEvent(search: q.trim()),
                                       );
-                                },
-                                onExport: () {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(
-                                      content: Text('Exporting table records to CSV...'),
-                                    ),
-                                  );
                                 },
                               ),
                               const SizedBox(height: 32),

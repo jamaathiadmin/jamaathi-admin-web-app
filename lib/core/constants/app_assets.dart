@@ -3,7 +3,7 @@ class AppAssets {
 
   static const String logo = 'assets/logo.svg';
   static const String overview = 'assets/Overview.svg';
-  static const String masjid = 'assets/total_majith.svg';
+  static const String masjid = 'assets/masjid_home.svg';
   static const String executive = 'assets/Executive.svg';
   static const String digitalClock = 'assets/Digital Clock.svg';
   static const String distributors = 'assets/Distributors.svg';
@@ -15,7 +15,7 @@ class AppAssets {
   static const String notification = 'assets/Notification.svg';
   static const String filter = 'assets/Filter.svg';
   static const String signinCover = 'assets/images/Cover.svg';
-  static const String home = 'assets/home.svg';
+  static const String home = 'assets/masjid_home.svg';
   static const String chevronDown = 'assets/chevron-down.svg';
   static const String activeIcon = 'assets/Active.svg';
   static const String inactiveIcon = 'assets/Inactive.svg';

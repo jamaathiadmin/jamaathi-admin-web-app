@@ -15,11 +15,11 @@ class AppLogo extends StatelessWidget {
   Widget build(BuildContext context) {
     if (isForDarkBackground) {
       return Container(
-        height: 38,
+        height: 44,
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(22),
           boxShadow: [
             BoxShadow(
               color: Colors.black.withOpacity(0.06),
@@ -52,7 +52,7 @@ class AppLogo extends StatelessWidget {
                   fontWeight: FontWeight.w900,
                   color: AppColors.primary,
                   letterSpacing: 0.8,
-                  fontFamily: 'Inter',
+                  fontFamily: 'PlusJakartaSans',
                 ),
               ),
               TextSpan(
@@ -61,7 +61,7 @@ class AppLogo extends StatelessWidget {
                   fontSize: 18,
                   fontWeight: FontWeight.w900,
                   color: AppColors.accentCyan,
-                  fontFamily: 'Inter',
+                  fontFamily: 'PlusJakartaSans',
                 ),
               ),
             ],

@@ -6,7 +6,7 @@ class AppTheme {
   AppTheme._();
 
   static ThemeData get lightTheme {
-    final baseTextTheme = GoogleFonts.interTextTheme();
+    final baseTextTheme = GoogleFonts.plusJakartaSansTextTheme();
 
     return ThemeData(
       useMaterial3: true,
@@ -53,8 +53,8 @@ class AppTheme {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(6),
           ),
-          textStyle: GoogleFonts.inter(
-            fontSize: 12,
+          textStyle: GoogleFonts.plusJakartaSans(
+            fontSize: 11,
             fontWeight: FontWeight.bold,
           ),
         ),

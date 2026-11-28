@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../constants/app_colors.dart';
 
 class StatusBadge extends StatelessWidget {
   final String status;
@@ -12,50 +13,45 @@ class StatusBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final normalized = status.trim().toLowerCase();
-    final isActive = normalized == 'active' ||
+
+    Color bg = AppColors.infoBg;
+    Color fg = AppColors.infoText;
+
+    if (normalized == 'active' ||
         normalized == 'online' ||
-        normalized == 'completed' ||
         normalized == 'installed' ||
-        normalized == 'interested';
-    final isInactive = normalized == 'inactive' ||
+        normalized == 'completed' ||
+        normalized == 'interested') {
+      bg = AppColors.tealBg;
+      fg = AppColors.tealText;
+    } else if (normalized == 'success' || normalized == 'approved') {
+      bg = AppColors.successBg;
+      fg = AppColors.successText;
+    } else if (normalized == 'inactive' ||
         normalized == 'offline' ||
         normalized == 'overdue' ||
         normalized == 'not-interested' ||
-        normalized == 'not installed';
-
-    Color bg;
-    Color border;
-    Color fg;
-
-    if (isActive) {
-      bg = const Color(0x1427AE60);
-      border = const Color(0xFF27AE60);
-      fg = const Color(0xFF27AE60);
-    } else if (isInactive) {
-      bg = const Color(0x14FF383C);
-      border = const Color(0xFFFF383C);
-      fg = const Color(0xFFFF383C);
-    } else {
-      bg = const Color(0x142563EB);
-      border = const Color(0xFF2563EB);
-      fg = const Color(0xFF2563EB);
+        normalized == 'not installed' ||
+        normalized == 'cancelled') {
+      bg = AppColors.errorBg;
+      fg = AppColors.errorText;
+    } else if (normalized == 'pending' || normalized == 'warning') {
+      bg = AppColors.warningBg;
+      fg = AppColors.warningText;
     }
 
     return Container(
-      width: 92,
-      height: 22,
-      alignment: Alignment.center,
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
         color: bg,
-        borderRadius: BorderRadius.circular(2),
-        border: Border.all(color: border, width: 1),
+        borderRadius: BorderRadius.circular(4),
       ),
       child: Text(
         status,
-        style: GoogleFonts.inter(
+        style: GoogleFonts.plusJakartaSans(
           color: fg,
-          fontSize: 11,
-          fontWeight: FontWeight.w600,
+          fontSize: 10.5,
+          fontWeight: FontWeight.bold,
         ),
       ),
     );

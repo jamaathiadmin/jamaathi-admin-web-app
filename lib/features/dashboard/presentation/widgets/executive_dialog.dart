@@ -6,6 +6,37 @@ class ExecutiveDialog extends StatefulWidget {
 
   const ExecutiveDialog({super.key, required this.onSubmit});
 
+  static Future<T?> showSidePanel<T>({
+    required BuildContext context,
+    required ValueChanged<Map<String, String>> onSubmit,
+  }) {
+    return showGeneralDialog<T>(
+      context: context,
+      barrierDismissible: true,
+      barrierLabel: 'Dismiss',
+      barrierColor: const Color(0x66000000), // Dark dimmed backdrop overlay
+      transitionDuration: const Duration(milliseconds: 250),
+      pageBuilder: (ctx, anim1, anim2) {
+        return Align(
+          alignment: Alignment.centerRight,
+          child: Material(
+            color: Colors.transparent,
+            child: ExecutiveDialog(onSubmit: onSubmit),
+          ),
+        );
+      },
+      transitionBuilder: (ctx, anim1, anim2, child) {
+        return SlideTransition(
+          position: Tween<Offset>(
+            begin: const Offset(1, 0),
+            end: Offset.zero,
+          ).animate(CurvedAnimation(parent: anim1, curve: Curves.easeOutCubic)),
+          child: child,
+        );
+      },
+    );
+  }
+
   @override
   State<ExecutiveDialog> createState() => _ExecutiveDialogState();
 }
@@ -42,89 +73,173 @@ class _ExecutiveDialogState extends State<ExecutiveDialog> {
 
   @override
   Widget build(BuildContext context) {
-    return Dialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      child: Container(
-        width: 480,
-        padding: const EdgeInsets.all(24),
-        child: Form(
-          key: _formKey,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
+    return Container(
+      width: 550, // Width 550px sliding in from right edge
+      height: double.infinity,
+      color: AppColors.surface,
+      child: Form(
+        key: _formKey,
+        child: Column(
+          children: [
+            // Header (Panel Title on left, Close button 'X' on right)
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+              decoration: const BoxDecoration(
+                border: Border(bottom: BorderSide(color: AppColors.border)),
+              ),
+              child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   const Text(
                     'Add Executive',
                     style: TextStyle(
-                      fontSize: 18,
+                      fontSize: 14,
                       fontWeight: FontWeight.bold,
                       color: AppColors.textPrimary,
                     ),
                   ),
                   IconButton(
-                    icon: const Icon(Icons.close),
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints(),
+                    icon: const Icon(Icons.close, size: 18, color: AppColors.textSecondary),
                     onPressed: () => Navigator.of(context).pop(),
                   ),
                 ],
               ),
-              const SizedBox(height: 16),
-              const Text('Executive Name', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500)),
-              const SizedBox(height: 6),
-              TextFormField(
-                controller: _nameController,
-                validator: (val) => val == null || val.trim().isEmpty ? 'Name required' : null,
-                decoration: const InputDecoration(
-                  hintText: 'e.g. Abdul Rahman',
+            ),
+
+            // Form Body
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _buildLabel('Executive Name'),
+                    const SizedBox(height: 4),
+                    _buildInputField(
+                      controller: _nameController,
+                      hint: 'e.g. Abdul Rahman',
+                      validator: (val) => val == null || val.trim().isEmpty ? 'Name required' : null,
+                    ),
+                    const SizedBox(height: 16),
+                    _buildLabel('Email'),
+                    const SizedBox(height: 4),
+                    _buildInputField(
+                      controller: _emailController,
+                      hint: 'e.g. abdul@jamaath.org',
+                      validator: (val) => val == null || val.trim().isEmpty ? 'Email required' : null,
+                    ),
+                    const SizedBox(height: 16),
+                    _buildLabel('Phone Number'),
+                    const SizedBox(height: 4),
+                    _buildInputField(
+                      controller: _phoneController,
+                      hint: 'e.g. +91 98888 88888',
+                      validator: (val) => val == null || val.trim().isEmpty ? 'Phone required' : null,
+                    ),
+                    const SizedBox(height: 16),
+                    _buildLabel('Assigned Location'),
+                    const SizedBox(height: 4),
+                    _buildInputField(
+                      controller: _locationController,
+                      hint: 'e.g. Anna Nagar, Chennai',
+                    ),
+                  ],
                 ),
               ),
-              const SizedBox(height: 16),
-              const Text('Email', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500)),
-              const SizedBox(height: 6),
-              TextFormField(
-                controller: _emailController,
-                validator: (val) => val == null || val.trim().isEmpty ? 'Email required' : null,
-                decoration: const InputDecoration(
-                  hintText: 'e.g. abdul@jamaath.org',
-                ),
+            ),
+
+            // Footer (CANCEL Outlined & SUBMIT filled primary blue)
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+              decoration: const BoxDecoration(
+                color: AppColors.surface,
+                border: Border(top: BorderSide(color: AppColors.border)),
               ),
-              const SizedBox(height: 16),
-              const Text('Phone Number', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500)),
-              const SizedBox(height: 6),
-              TextFormField(
-                controller: _phoneController,
-                validator: (val) => val == null || val.trim().isEmpty ? 'Phone required' : null,
-                decoration: const InputDecoration(
-                  hintText: 'e.g. +91 98888 88888',
-                ),
-              ),
-              const SizedBox(height: 16),
-              const Text('Assigned Location', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500)),
-              const SizedBox(height: 6),
-              TextFormField(
-                controller: _locationController,
-                decoration: const InputDecoration(
-                  hintText: 'e.g. Anna Nagar, Chennai',
-                ),
-              ),
-              const SizedBox(height: 24),
-              Row(
+              child: Row(
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
-                  OutlinedButton(
-                    onPressed: () => Navigator.of(context).pop(),
-                    child: const Text('Cancel'),
+                  SizedBox(
+                    height: 32,
+                    child: OutlinedButton(
+                      onPressed: () => Navigator.of(context).pop(),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: AppColors.textSecondary,
+                        side: const BorderSide(color: AppColors.border),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                      ),
+                      child: const Text(
+                        'CANCEL',
+                        style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
+                      ),
+                    ),
                   ),
                   const SizedBox(width: 12),
-                  ElevatedButton(
-                    onPressed: _submit,
-                    child: const Text('Add Executive'),
+                  SizedBox(
+                    height: 32,
+                    child: ElevatedButton(
+                      onPressed: _submit,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF2563EB),
+                        foregroundColor: Colors.white,
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+                        padding: const EdgeInsets.symmetric(horizontal: 18),
+                      ),
+                      child: const Text(
+                        'SAVE EXECUTIVE',
+                        style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
+                      ),
+                    ),
                   ),
                 ],
               ),
-            ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildLabel(String label) {
+    return Text(
+      label,
+      style: const TextStyle(
+        fontSize: 11,
+        fontWeight: FontWeight.w500,
+        color: AppColors.textSecondary,
+      ),
+    );
+  }
+
+  Widget _buildInputField({
+    required TextEditingController controller,
+    required String hint,
+    String? Function(String?)? validator,
+  }) {
+    return SizedBox(
+      height: 34,
+      child: TextFormField(
+        controller: controller,
+        validator: validator,
+        style: const TextStyle(fontSize: 11, color: AppColors.textPrimary),
+        decoration: InputDecoration(
+          hintText: hint,
+          hintStyle: const TextStyle(fontSize: 11, color: AppColors.textMuted),
+          contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(6),
+            borderSide: const BorderSide(color: AppColors.border),
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(6),
+            borderSide: const BorderSide(color: AppColors.border),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(6),
+            borderSide: const BorderSide(color: AppColors.primary),
           ),
         ),
       ),

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_assets.dart';
 import '../../../../core/widgets/app_logo.dart';
 
@@ -22,12 +21,12 @@ class Sidebar extends StatelessWidget {
 
     return Container(
       width: 200,
-      color: AppColors.primary,
+      color: const Color(0xFF2563EB),
       child: Column(
         children: [
           // Logo Badge
           const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+            padding: EdgeInsets.symmetric(horizontal: 14, vertical: 14),
             child: Align(
               alignment: Alignment.centerLeft,
               child: AppLogo(height: 22, isForDarkBackground: true),
@@ -127,10 +126,10 @@ class Sidebar extends StatelessWidget {
 
     return Container(
       margin: const EdgeInsets.only(bottom: 4),
-      padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 4),
+      padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(14),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -140,7 +139,7 @@ class Sidebar extends StatelessWidget {
             onTap: () => onPageSelected('Clock Production'),
             borderRadius: BorderRadius.circular(6),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
               child: Row(
                 children: [
                   SvgPicture.asset(
@@ -148,7 +147,7 @@ class Sidebar extends StatelessWidget {
                     width: 16,
                     height: 16,
                     colorFilter: const ColorFilter.mode(
-                      AppColors.primary,
+                      Color(0xFF2563EB),
                       BlendMode.srcIn,
                     ),
                   ),
@@ -158,13 +157,14 @@ class Sidebar extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.bold,
-                      color: AppColors.primary,
+                      color: Color(0xFF2563EB),
                     ),
                   ),
                 ],
               ),
             ),
           ),
+          const SizedBox(height: 4),
 
           // Section 1: Clock Production
           _buildSectionHeaderItem(
@@ -221,7 +221,7 @@ class Sidebar extends StatelessWidget {
     required bool isSelected,
   }) {
     return Container(
-      margin: const EdgeInsets.only(left: 6, top: 2, bottom: 2, right: 2),
+      margin: const EdgeInsets.only(left: 4, top: 2, bottom: 2, right: 2),
       child: Material(
         color: Colors.transparent,
         child: InkWell(
@@ -238,7 +238,7 @@ class Sidebar extends StatelessWidget {
                 Icon(
                   icon,
                   size: 13,
-                  color: AppColors.primary,
+                  color: const Color(0xFF2563EB),
                 ),
                 const SizedBox(width: 6),
                 Text(
@@ -246,7 +246,7 @@ class Sidebar extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
-                    color: AppColors.primary,
+                    color: const Color(0xFF2563EB),
                   ),
                 ),
               ],
@@ -263,7 +263,7 @@ class Sidebar extends StatelessWidget {
     required bool isSelected,
   }) {
     return Container(
-      margin: const EdgeInsets.only(left: 20, top: 1, bottom: 1, right: 2),
+      margin: const EdgeInsets.only(left: 18, top: 1, bottom: 1, right: 2),
       child: Material(
         color: Colors.transparent,
         child: InkWell(
@@ -280,7 +280,7 @@ class Sidebar extends StatelessWidget {
                 const Icon(
                   Icons.fiber_manual_record,
                   size: 5,
-                  color: AppColors.primary,
+                  color: Color(0xFF2563EB),
                 ),
                 const SizedBox(width: 6),
                 Text(
@@ -288,7 +288,7 @@ class Sidebar extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                    color: AppColors.primary,
+                    color: const Color(0xFF2563EB),
                   ),
                 ),
               ],
@@ -328,13 +328,13 @@ class Sidebar extends StatelessWidget {
                   width: 16,
                   height: 16,
                   colorFilter: ColorFilter.mode(
-                    isSelected ? AppColors.primary : AppColors.sidebarUnselectedText,
+                    isSelected ? const Color(0xFF2563EB) : Colors.white,
                     BlendMode.srcIn,
                   ),
                   placeholderBuilder: (context) => Icon(
                     fallbackIcon,
                     size: 16,
-                    color: isSelected ? AppColors.primary : AppColors.sidebarUnselectedText,
+                    color: isSelected ? const Color(0xFF2563EB) : Colors.white,
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -343,7 +343,7 @@ class Sidebar extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
-                    color: isSelected ? AppColors.primary : Colors.white,
+                    color: isSelected ? const Color(0xFF2563EB) : Colors.white,
                   ),
                 ),
               ],
