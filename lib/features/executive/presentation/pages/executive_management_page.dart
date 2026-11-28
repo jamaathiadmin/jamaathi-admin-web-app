@@ -1,0 +1,269 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../../../core/constants/app_colors.dart';
+import '../../../../core/constants/app_assets.dart';
+import '../../../../core/utils/app_navigation.dart';
+import '../../../../core/widgets/shimmer_loading.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import '../../../auth/presentation/pages/login_page.dart';
+import '../../../dashboard/presentation/widgets/sidebar.dart';
+import '../../../dashboard/presentation/widgets/header.dart';
+import '../bloc/executive_bloc.dart';
+import '../bloc/executive_event.dart';
+import '../bloc/executive_state.dart';
+import '../widgets/executive_kpi_cards.dart';
+import '../widgets/executive_table_list.dart';
+import '../widgets/executive_id_entry_field.dart';
+import 'executive_detail_page.dart';
+
+class ExecutiveManagementPage extends StatefulWidget {
+  const ExecutiveManagementPage({super.key});
+
+  @override
+  State<ExecutiveManagementPage> createState() => _ExecutiveManagementPageState();
+}
+
+class _ExecutiveManagementPageState extends State<ExecutiveManagementPage> {
+  final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
+  String _activePage = 'Executive';
+
+  @override
+  void initState() {
+    super.initState();
+    context.read<ExecutiveBloc>().add(LoadExecutiveListEvent());
+  }
+
+  void _handleLogout() {
+    Navigator.of(context).pushReplacement(
+      MaterialPageRoute(builder: (context) => const LoginPage()),
+    );
+  }
+
+  void _navigateToPage(String pageKey) {
+    setState(() => _activePage = pageKey);
+    AppNavigation.navigateTo(context, pageKey, currentPage: 'Executive');
+  }
+
+  void _openExecutiveDetail(String id) {
+    context.read<ExecutiveBloc>().add(SelectExecutiveDetailEvent(id));
+    Navigator.of(context).push(
+      MaterialPageRoute(builder: (context) => const ExecutiveDetailPage()),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final size = MediaQuery.of(context).size;
+    final isDesktop = size.width >= 1024;
+
+    return Scaffold(
+      key: _scaffoldKey,
+      backgroundColor: AppColors.background,
+      drawer: isDesktop
+          ? null
+          : Drawer(
+              child: Sidebar(
+                activePage: _activePage,
+                onPageSelected: (page) {
+                  _navigateToPage(page);
+                  Navigator.of(context).pop();
+                },
+                onLogout: _handleLogout,
+              ),
+            ),
+      body: Row(
+        children: [
+          if (isDesktop)
+            Sidebar(
+              activePage: _activePage,
+              onPageSelected: _navigateToPage,
+              onLogout: _handleLogout,
+            ),
+          Expanded(
+            child: Column(
+              children: [
+                Header(
+                  onMenuPressed: isDesktop ? null : () => _scaffoldKey.currentState?.openDrawer(),
+                  onSearchChanged: (q) {
+                    context.read<ExecutiveBloc>().add(FilterExecutivesEvent(search: q.trim()));
+                  },
+                  onLogout: _handleLogout,
+                ),
+                Expanded(
+                  child: BlocBuilder<ExecutiveBloc, ExecutiveState>(
+                    builder: (context, state) {
+                      if (state is ExecutiveLoadingState) {
+                        return ShimmerLoading.managementPagePlaceholder();
+                      } else if (state is ExecutiveLoadedState) {
+                        final filtered = state.executives.where((e) {
+                          final q = state.searchQuery.toLowerCase();
+                          final matchesSearch = q.isEmpty ||
+                              e.id.toLowerCase().contains(q) ||
+                              e.name.toLowerCase().contains(q) ||
+                              e.area.toLowerCase().contains(q) ||
+                              e.city.toLowerCase().contains(q);
+
+                          return matchesSearch;
+                        }).toList();
+
+                        return SingleChildScrollView(
+                          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              // Title & Subtitle (Figma Screenshot 1)
+                              const Text('Executive', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
+                              const SizedBox(height: 2),
+                              const Text('Manage sales executives, assigned masjids, field visits and follow-ups.', style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                              const SizedBox(height: 16),
+
+                              // Filter Bar
+                              _buildFilterBar(state),
+                              const SizedBox(height: 20),
+
+                              // KPI Stat Cards
+                              const ExecutiveKpiCards(),
+                              const SizedBox(height: 20),
+
+                              // Table List
+                              ExecutiveTableList(
+                                executives: filtered,
+                                onSelectExecutive: _openExecutiveDetail,
+                                onSearch: (q) {
+                                  context.read<ExecutiveBloc>().add(FilterExecutivesEvent(search: q.trim()));
+                                },
+                                onExport: () {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(content: Text('Exporting Executive list CSV...')),
+                                  );
+                                },
+                              ),
+                              const SizedBox(height: 32),
+                            ],
+                          ),
+                        );
+                      } else if (state is ExecutiveErrorState) {
+                        return Center(child: Text('Error: ${state.message}'));
+                      }
+                      return const SizedBox.shrink();
+                    },
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildFilterBar(ExecutiveLoadedState state) {
+    final countries = ['All Country', 'India'];
+    final states = ['All State', 'Tamilnadu'];
+    final districts = ['All District', 'Chennai'];
+    final areas = ['All Area', 'Anna Nagar', 'Royapettah', 'T Nagar', 'Mylapore'];
+    final statuses = ['All Status', 'Active', 'Inactive'];
+
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Wrap(
+          spacing: 10,
+          runSpacing: 8,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            _buildFilterChip('Dec 24 - Dec 31', iconAsset: AppAssets.calendar),
+            _buildDropdownChip(countries, state.selectedCountry, (v) {
+              context.read<ExecutiveBloc>().add(FilterExecutivesEvent(country: v));
+            }),
+            _buildDropdownChip(states, state.selectedState, (v) {
+              context.read<ExecutiveBloc>().add(FilterExecutivesEvent(state: v));
+            }),
+            _buildDropdownChip(districts, state.selectedDistrict, (v) {
+              context.read<ExecutiveBloc>().add(FilterExecutivesEvent(district: v));
+            }),
+            _buildDropdownChip(areas, state.selectedArea, (v) {
+              context.read<ExecutiveBloc>().add(FilterExecutivesEvent(area: v));
+            }),
+            _buildDropdownChip(statuses, state.selectedStatus, (v) {
+              context.read<ExecutiveBloc>().add(FilterExecutivesEvent(status: v));
+            }),
+          ],
+        ),
+        Row(
+          children: [
+            ExecutiveIdEntryField(
+              onSubmitted: (execId) => _openExecutiveDetail(execId),
+            ),
+            const SizedBox(width: 10),
+            SizedBox(
+              height: 34,
+              child: OutlinedButton(
+                onPressed: () {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Exporting data...')),
+                  );
+                },
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: AppColors.primary,
+                  side: const BorderSide(color: AppColors.primary),
+                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+                ),
+                child: const Text('EXPORT', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _buildFilterChip(String label, {String? iconAsset}) {
+    return Container(
+      height: 34,
+      padding: const EdgeInsets.symmetric(horizontal: 10),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(6),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (iconAsset != null) ...[
+            SvgPicture.asset(iconAsset, width: 14, height: 14),
+            const SizedBox(width: 6),
+          ],
+          Text(label, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: AppColors.textPrimary)),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildDropdownChip(List<String> items, String selected, ValueChanged<String> onChanged) {
+    return Container(
+      height: 34,
+      padding: const EdgeInsets.symmetric(horizontal: 10),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(6),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: DropdownButtonHideUnderline(
+        child: DropdownButton<String>(
+          value: items.contains(selected) ? selected : items.first,
+          icon: Padding(
+            padding: const EdgeInsets.only(left: 4),
+            child: SvgPicture.asset(AppAssets.chevronDown, width: 12, height: 12),
+          ),
+          style: const TextStyle(fontSize: 12, color: AppColors.textPrimary, fontWeight: FontWeight.w500),
+          onChanged: (v) {
+            if (v != null) onChanged(v);
+          },
+          items: items.map((i) => DropdownMenuItem(value: i, child: Text(i))).toList(),
+        ),
+      ),
+    );
+  }
+}
