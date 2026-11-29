@@ -83,6 +83,8 @@ class _ExecutiveManagementPageState extends State<ExecutiveManagementPage> {
             child: Column(
               children: [
                 Header(
+                  title: 'Executive',
+                  subtitle: 'Manage sales executives, assigned masjids, field visits and follow-ups.',
                   onMenuPressed: isDesktop ? null : () => _scaffoldKey.currentState?.openDrawer(),
                   onSearchChanged: (q) {
                     context.read<ExecutiveBloc>().add(FilterExecutivesEvent(search: q.trim()));
@@ -107,16 +109,10 @@ class _ExecutiveManagementPageState extends State<ExecutiveManagementPage> {
                         }).toList();
 
                         return SingleChildScrollView(
-                          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                          padding: const EdgeInsets.all(16),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              // Title & Subtitle (Figma Screenshot 1)
-                              const Text('Executive', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
-                              const SizedBox(height: 2),
-                              const Text('Manage sales executives, assigned masjids, field visits and follow-ups.', style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
-                              const SizedBox(height: 16),
-
                               // Filter Bar
                               _buildFilterBar(state),
                               const SizedBox(height: 20),

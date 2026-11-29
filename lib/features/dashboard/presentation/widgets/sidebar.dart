@@ -26,7 +26,7 @@ class Sidebar extends StatelessWidget {
         children: [
           // Logo Badge
           const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+            padding: EdgeInsets.symmetric(horizontal: 5, vertical: 14),
             child: Align(
               alignment: Alignment.centerLeft,
               child: AppLogo(height: 22, isForDarkBackground: true),

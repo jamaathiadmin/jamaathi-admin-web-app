@@ -112,6 +112,8 @@ class _ExecutiveDetailPageState extends State<ExecutiveDetailPage> {
             child: Column(
               children: [
                 Header(
+                  title: 'Executive Details',
+                  subtitle: 'Manage executive profile, assigned masjids and field activity.',
                   onMenuPressed:
                       isDesktop ? null : () => _scaffoldKey.currentState?.openDrawer(),
                   onLogout: _handleLogout,

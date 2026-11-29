@@ -9,6 +9,7 @@ import '../../../../core/widgets/status_badge.dart';
 import '../../../../core/widgets/shimmer_loading.dart';
 import '../../../auth/presentation/pages/login_page.dart';
 import '../../../dashboard/presentation/widgets/sidebar.dart';
+import '../../../dashboard/presentation/widgets/header.dart';
 import '../bloc/digital_clock_bloc.dart';
 import '../bloc/digital_clock_event.dart';
 import '../bloc/digital_clock_state.dart';
@@ -90,108 +91,44 @@ class _ClockProductionPageState extends State<ClockProductionPage> {
               onLogout: _handleLogout,
             ),
           Expanded(
-            child: BlocBuilder<DigitalClockBloc, DigitalClockState>(
-              builder: (context, state) {
-                if (state is DigitalClockLoadingState) {
-                  return ShimmerLoading.managementPagePlaceholder();
-                } else if (state is DigitalClockLoadedState) {
-                  final rawList = isHome ? state.homeProductionClocks : state.productionClocks;
-                  final filtered = rawList.where((c) {
-                    final q = state.searchQuery.toLowerCase();
-                    return q.isEmpty ||
-                        c.deviceId.toLowerCase().contains(q) ||
-                        c.clockModel.toLowerCase().contains(q) ||
-                        c.macAddress.toLowerCase().contains(q);
-                  }).toList();
+            child: Column(
+              children: [
+                Header(
+                  title: isHome ? 'Home Clock Production' : 'Masjid Clock Production',
+                  subtitle: isHome
+                      ? 'Manage JAMAATHI prayer clocks installed in homes.'
+                      : 'Manage, assign and monitor digital clocks installed across Masjids.',
+                  onMenuPressed: isDesktop ? null : () => _scaffoldKey.currentState?.openDrawer(),
+                  onSearchChanged: (q) {
+                    context.read<DigitalClockBloc>().add(FilterDigitalClocksEvent(search: q.trim()));
+                  },
+                  onLogout: _handleLogout,
+                ),
+                Expanded(
+                  child: BlocBuilder<DigitalClockBloc, DigitalClockState>(
+                    builder: (context, state) {
+                      if (state is DigitalClockLoadingState) {
+                        return ShimmerLoading.managementPagePlaceholder();
+                      } else if (state is DigitalClockLoadedState) {
+                        final rawList = isHome ? state.homeProductionClocks : state.productionClocks;
+                        final filtered = rawList.where((c) {
+                          final q = state.searchQuery.toLowerCase();
+                          return q.isEmpty ||
+                              c.deviceId.toLowerCase().contains(q) ||
+                              c.clockModel.toLowerCase().contains(q) ||
+                              c.macAddress.toLowerCase().contains(q);
+                        }).toList();
 
-                  final isAllSelected = filtered.isNotEmpty &&
-                      filtered.every((c) => _selectedIds.contains(c.deviceId));
+                        final isAllSelected = filtered.isNotEmpty &&
+                            filtered.every((c) => _selectedIds.contains(c.deviceId));
 
-                  return SingleChildScrollView(
-                    padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
-                    child: Align(
-                      alignment: Alignment.topCenter,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                        // Header Section: Title (20px, Bold 700), Subtitle (14px, Regular 400) - NO Back Arrow!
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Column(
+                        return SingleChildScrollView(
+                          padding: const EdgeInsets.all(16),
+                          child: Align(
+                            alignment: Alignment.topCenter,
+                            child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(
-                                  isHome ? 'Home Clock Production' : 'Masjid Clock Production',
-                                  style: const TextStyle(
-                                    fontSize: 20,
-                                    fontWeight: FontWeight.w700,
-                                    color: AppColors.textPrimary,
-                                  ),
-                                ),
-                                const SizedBox(height: 4),
-                                Text(
-                                  isHome
-                                      ? 'Manage JAMAATHI prayer clocks installed in homes.'
-                                      : 'Manage, assign and monitor digital clocks installed across Masjids.',
-                                  style: const TextStyle(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w400,
-                                    color: AppColors.textSecondary,
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const Spacer(),
-                            SizedBox(
-                              width: 200,
-                              height: 34,
-                              child: TextField(
-                                onChanged: (q) {
-                                  context.read<DigitalClockBloc>().add(FilterDigitalClocksEvent(search: q.trim()));
-                                },
-                                style: const TextStyle(fontSize: 12),
-                                decoration: InputDecoration(
-                                  hintText: 'Search anything...',
-                                  hintStyle: const TextStyle(color: AppColors.textMuted, fontSize: 12),
-                                  contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                                  prefixIcon: Padding(
-                                    padding: const EdgeInsets.all(9),
-                                    child: SvgPicture.asset(AppAssets.search, width: 14, height: 14),
-                                  ),
-                                  border: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(6),
-                                    borderSide: const BorderSide(color: AppColors.border),
-                                  ),
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 10),
-                            Container(
-                              width: 34,
-                              height: 34,
-                              decoration: BoxDecoration(
-                                color: AppColors.surface,
-                                borderRadius: BorderRadius.circular(6),
-                                border: Border.all(color: AppColors.border),
-                              ),
-                              child: UnconstrainedBox(
-                                child: SvgPicture.asset(
-                                  AppAssets.notification,
-                                  width: 16,
-                                  height: 16,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 10),
-                            const CircleAvatar(
-                              radius: 17,
-                              backgroundColor: AppColors.primaryLight,
-                              child: Icon(Icons.person, size: 18, color: AppColors.primary),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 14),
 
                         // Filter Bar
                         _buildFilterBar(state),
@@ -429,7 +366,10 @@ class _ClockProductionPageState extends State<ClockProductionPage> {
           ),
         ],
       ),
-    );
+    ),
+  ],
+),
+);
   }
 
   Widget _buildFilterBar(DigitalClockLoadedState state) {

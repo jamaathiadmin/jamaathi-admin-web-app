@@ -11,7 +11,6 @@ class FilterToolbar extends StatelessWidget {
   final ValueChanged<String> onStatusChanged;
   final ValueChanged<String>? onExecutiveIdSubmitted;
   final VoidCallback onAddExecutivePressed;
-  final VoidCallback? onExportPressed;
 
   const FilterToolbar({
     super.key,
@@ -21,7 +20,6 @@ class FilterToolbar extends StatelessWidget {
     required this.onStatusChanged,
     this.onExecutiveIdSubmitted,
     required this.onAddExecutivePressed,
-    this.onExportPressed,
   });
 
   @override
@@ -159,7 +157,7 @@ class FilterToolbar extends StatelessWidget {
           ],
         ),
 
-        // Right Action Buttons
+        // Right Action Buttons (Executive ID input)
         Row(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -169,31 +167,6 @@ class FilterToolbar extends StatelessWidget {
               ExecutiveIdEntryField(
                 onSubmitted: (_) => onAddExecutivePressed(),
               ),
-            if (onExportPressed != null) ...[
-              const SizedBox(width: 10),
-              SizedBox(
-                height: 34,
-                child: OutlinedButton(
-                  onPressed: onExportPressed,
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: AppColors.primary,
-                    side: const BorderSide(color: AppColors.primary),
-                    padding: const EdgeInsets.symmetric(horizontal: 14),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(6),
-                    ),
-                  ),
-                  child: const Text(
-                    'EXPORT',
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.bold,
-                      letterSpacing: 0.3,
-                    ),
-                  ),
-                ),
-              ),
-            ],
           ],
         ),
       ],

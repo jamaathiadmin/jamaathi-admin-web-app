@@ -10,6 +10,7 @@ class RecentAddedTable extends StatefulWidget {
   final List<MasjidRecord> masjids;
   final ValueChanged<String>? onSearch;
   final VoidCallback? onExport;
+  final VoidCallback? onFilter;
   final Function(MasjidRecord)? onDelete;
   final Function(MasjidRecord)? onEdit;
   final Function(MasjidRecord)? onSelectMasjid;
@@ -19,6 +20,7 @@ class RecentAddedTable extends StatefulWidget {
     required this.masjids,
     this.onSearch,
     this.onExport,
+    this.onFilter,
     this.onDelete,
     this.onEdit,
     this.onSelectMasjid,
@@ -99,31 +101,43 @@ class _RecentAddedTableState extends State<RecentAddedTable> {
                     ),
                   ),
                 ),
-                if (widget.onExport != null) ...[
-                  const SizedBox(width: 10),
-                  SizedBox(
-                    height: 30,
-                    child: OutlinedButton(
-                      onPressed: widget.onExport,
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: AppColors.primary,
-                        side: const BorderSide(color: AppColors.primary, width: 1.5),
-                        padding: const EdgeInsets.symmetric(horizontal: 12),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(6),
-                        ),
+                const SizedBox(width: 8),
+                SizedBox(
+                  height: 32,
+                  child: OutlinedButton(
+                    onPressed: widget.onExport,
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: AppColors.primary,
+                      side: const BorderSide(color: AppColors.primary, width: 1.5),
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(6),
                       ),
-                      child: const Text(
-                        'EXPORT',
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.bold,
-                          letterSpacing: 0.3,
-                        ),
+                    ),
+                    child: const Text(
+                      'EXPORT',
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.bold,
+                        letterSpacing: 0.3,
                       ),
                     ),
                   ),
-                ],
+                ),
+                const SizedBox(width: 8),
+                SizedBox(
+                  width: 32,
+                  height: 32,
+                  child: IconButton(
+                    padding: EdgeInsets.zero,
+                    icon: SvgPicture.asset(
+                      AppAssets.filter,
+                      width: 32,
+                      height: 32,
+                    ),
+                    onPressed: widget.onFilter ?? () {},
+                  ),
+                ),
               ],
             ),
           ),

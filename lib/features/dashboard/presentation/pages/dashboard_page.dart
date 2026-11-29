@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/utils/app_navigation.dart';
+import '../../../../core/utils/date_formatter.dart';
 import '../../../../core/widgets/shimmer_loading.dart';
 import '../../../auth/presentation/pages/login_page.dart';
 import '../../../masjid/presentation/bloc/masjid_bloc.dart';
@@ -118,6 +119,8 @@ class _DashboardPageState extends State<DashboardPage> {
             child: Column(
               children: [
                 Header(
+                  title: 'Welcome back, Admin',
+                  subtitle: DateFormatter.formatHeaderDate(),
                   onMenuPressed:
                       isDesktop ? null : () => _scaffoldKey.currentState?.openDrawer(),
                   onSearchChanged: (q) {
@@ -153,6 +156,7 @@ class _DashboardPageState extends State<DashboardPage> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
+
                               // Filter Toolbar
                               FilterToolbar(
                                 selectedLocation: state.selectedLocation,
@@ -227,6 +231,20 @@ class _DashboardPageState extends State<DashboardPage> {
                                   context.read<DashboardBloc>().add(
                                         FilterChangedEvent(search: q.trim()),
                                       );
+                                },
+                                onExport: () {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(
+                                      content: Text('Exporting table records to CSV...'),
+                                    ),
+                                  );
+                                },
+                                onFilter: () {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(
+                                      content: Text('Filter panel...'),
+                                    ),
+                                  );
                                 },
                               ),
                               const SizedBox(height: 32),

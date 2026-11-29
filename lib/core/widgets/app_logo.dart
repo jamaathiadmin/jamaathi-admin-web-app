@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../constants/app_colors.dart';
+import '../constants/app_assets.dart';
 
 class AppLogo extends StatelessWidget {
   final double height;
@@ -16,7 +17,7 @@ class AppLogo extends StatelessWidget {
     if (isForDarkBackground) {
       return Container(
         height: 44,
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(22),
@@ -29,12 +30,22 @@ class AppLogo extends StatelessWidget {
           ],
         ),
         child: Center(
-          child: _buildLogoContent(),
+          child: Image.asset(
+            AppAssets.logo,
+            height: height > 0 ? height : 24,
+            fit: BoxFit.contain,
+            errorBuilder: (context, error, stackTrace) => _buildLogoContent(),
+          ),
         ),
       );
     }
 
-    return _buildLogoContent();
+    return Image.asset(
+      AppAssets.logo,
+      height: height,
+      fit: BoxFit.contain,
+      errorBuilder: (context, error, stackTrace) => _buildLogoContent(),
+    );
   }
 
   Widget _buildLogoContent() {

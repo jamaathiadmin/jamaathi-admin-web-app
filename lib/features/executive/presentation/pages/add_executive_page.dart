@@ -169,6 +169,8 @@ class _AddExecutivePageState extends State<AddExecutivePage> {
             child: Column(
               children: [
                 Header(
+                  title: 'Add Executive',
+                  subtitle: 'Create a new sales executive account.',
                   onMenuPressed: isDesktop ? null : () => _scaffoldKey.currentState?.openDrawer(),
                   onLogout: _handleLogout,
                 ),

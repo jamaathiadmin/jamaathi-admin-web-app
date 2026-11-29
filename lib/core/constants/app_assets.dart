@@ -1,7 +1,7 @@
 class AppAssets {
   AppAssets._();
 
-  static const String logo = 'assets/logo.svg';
+  static const String logo = 'assets/logo.png';
   static const String overview = 'assets/Overview.svg';
   static const String masjid = 'assets/masjid_home.svg';
   static const String executive = 'assets/Executive.svg';

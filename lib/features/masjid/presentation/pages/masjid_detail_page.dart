@@ -151,6 +151,8 @@ class _MasjidDetailPageState extends State<MasjidDetailPage> {
             child: Column(
               children: [
                 Header(
+                  title: 'Masjid Details',
+                  subtitle: 'Manage masjid profile and assigned clocks.',
                   onMenuPressed:
                       isDesktop ? null : () => _scaffoldKey.currentState?.openDrawer(),
                   onLogout: _handleLogout,

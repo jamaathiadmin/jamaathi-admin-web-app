@@ -7,6 +7,7 @@ import '../../../../core/utils/app_navigation.dart';
 import '../../../../core/widgets/shimmer_loading.dart';
 import '../../../auth/presentation/pages/login_page.dart';
 import '../../../dashboard/presentation/widgets/sidebar.dart';
+import '../../../dashboard/presentation/widgets/header.dart';
 import '../bloc/distributor_bloc.dart';
 import '../bloc/distributor_event.dart';
 import '../bloc/distributor_state.dart';
@@ -39,10 +40,8 @@ class _DistributorManagementPageState extends State<DistributorManagementPage> {
   }
 
   void _navigateToPage(String pageKey) {
-    final current = _activePage;
-    if (pageKey != current) {
-      AppNavigation.navigateTo(context, pageKey, currentPage: current);
-    }
+    setState(() => _activePage = pageKey);
+    AppNavigation.navigateTo(context, pageKey, currentPage: 'Distributors');
   }
 
   void _openAddDistributorPage() {
@@ -87,135 +86,70 @@ class _DistributorManagementPageState extends State<DistributorManagementPage> {
               onLogout: _handleLogout,
             ),
           Expanded(
-            child: BlocBuilder<DistributorBloc, DistributorState>(
-              builder: (context, state) {
-                if (state is DistributorLoadingState) {
-                  return ShimmerLoading.managementPagePlaceholder();
-                } else if (state is DistributorLoadedState) {
-                  final filtered = state.distributors.where((d) {
-                    final q = state.searchQuery.toLowerCase();
-                    return q.isEmpty ||
-                        d.id.toLowerCase().contains(q) ||
-                        d.name.toLowerCase().contains(q) ||
-                        d.contactPerson.toLowerCase().contains(q) ||
-                        d.city.toLowerCase().contains(q);
-                  }).toList();
+            child: Column(
+              children: [
+                Header(
+                  title: 'Distributors',
+                  subtitle: 'Manage Digital Clock partners and their assigned executives.',
+                  onMenuPressed: isDesktop ? null : () => _scaffoldKey.currentState?.openDrawer(),
+                  onSearchChanged: (q) {
+                    context.read<DistributorBloc>().add(FilterDistributorsEvent(search: q.trim()));
+                  },
+                  onLogout: _handleLogout,
+                ),
+                Expanded(
+                  child: BlocBuilder<DistributorBloc, DistributorState>(
+                    builder: (context, state) {
+                      if (state is DistributorLoadingState) {
+                        return ShimmerLoading.managementPagePlaceholder();
+                      } else if (state is DistributorLoadedState) {
+                        final filtered = state.distributors.where((d) {
+                          final q = state.searchQuery.toLowerCase();
+                          return q.isEmpty ||
+                              d.id.toLowerCase().contains(q) ||
+                              d.name.toLowerCase().contains(q) ||
+                              d.contactPerson.toLowerCase().contains(q) ||
+                              d.city.toLowerCase().contains(q);
+                        }).toList();
 
-                  return SingleChildScrollView(
-                    padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
-                    child: Align(
-                      alignment: Alignment.topCenter,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          // Top Header Row (Title 20px Bold 700, Subtitle 14px Regular 400 - NO Back Arrow!)
-                          Row(
+                        return SingleChildScrollView(
+                          padding: const EdgeInsets.all(16),
+                          child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    'Distributors',
-                                    style: TextStyle(
-                                      fontSize: 20,
-                                      fontWeight: FontWeight.w700,
-                                      color: AppColors.textPrimary,
-                                    ),
-                                  ),
-                                  SizedBox(height: 4),
-                                  Text(
-                                    'Manage Digital Clock partners and their assigned executives.',
-                                    style: TextStyle(
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w400,
-                                      color: AppColors.textSecondary,
-                                    ),
-                                  ),
-                                ],
+                              // Filter Bar
+                              _buildFilterBar(state),
+                              const SizedBox(height: 20),
+
+                              // KPI Stat Cards
+                              const DistributorKpiCards(),
+                              const SizedBox(height: 20),
+
+                              // Table List
+                              DistributorTableList(
+                                distributors: filtered,
+                                onSelectDistributor: _openDistributorDetail,
+                                onSearch: (q) {
+                                  context.read<DistributorBloc>().add(FilterDistributorsEvent(search: q.trim()));
+                                },
+                                onExport: () {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(content: Text('Exporting Distributors CSV...')),
+                                  );
+                                },
                               ),
-                              const Spacer(),
-                              SizedBox(
-                                width: 200,
-                                height: 36,
-                                child: TextField(
-                                  onChanged: (q) {
-                                    context.read<DistributorBloc>().add(FilterDistributorsEvent(search: q.trim()));
-                                  },
-                                  style: const TextStyle(fontSize: 13),
-                                  decoration: InputDecoration(
-                                    hintText: 'Search anything...',
-                                    hintStyle: const TextStyle(color: AppColors.textMuted, fontSize: 12),
-                                    contentPadding: const EdgeInsets.symmetric(horizontal: 12),
-                                    prefixIcon: Padding(
-                                      padding: const EdgeInsets.all(10),
-                                      child: SvgPicture.asset(AppAssets.search, width: 14, height: 14),
-                                    ),
-                                    border: OutlineInputBorder(
-                                      borderRadius: BorderRadius.circular(6),
-                                      borderSide: const BorderSide(color: AppColors.border),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 12),
-                              Container(
-                                width: 36,
-                                height: 36,
-                                decoration: BoxDecoration(
-                                  color: AppColors.surface,
-                                  borderRadius: BorderRadius.circular(6),
-                                  border: Border.all(color: AppColors.border),
-                                ),
-                                child: UnconstrainedBox(
-                                  child: SvgPicture.asset(
-                                    AppAssets.notification,
-                                    width: 18,
-                                    height: 18,
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 12),
-                              const CircleAvatar(
-                                radius: 18,
-                                backgroundColor: AppColors.primaryLight,
-                                child: Icon(Icons.person, size: 20, color: AppColors.primary),
-                              ),
+                              const SizedBox(height: 32),
                             ],
                           ),
-                          const SizedBox(height: 16),
-
-                          // Filter Bar
-                          _buildFilterBar(state),
-                          const SizedBox(height: 16),
-
-                          // KPI Cards Grid (Figma Screenshot 1)
-                          const DistributorKpiCards(),
-                          const SizedBox(height: 16),
-
-                          // Table List
-                          DistributorTableList(
-                            distributors: filtered,
-                            onSelectDistributor: _openDistributorDetail,
-                            onSearch: (q) {
-                              context.read<DistributorBloc>().add(FilterDistributorsEvent(search: q.trim()));
-                            },
-                            onExport: () {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(content: Text('Exporting Distributors CSV...')),
-                              );
-                            },
-                          ),
-                          const SizedBox(height: 20),
-                        ],
-                      ),
-                    ),
-                  );
-                } else if (state is DistributorErrorState) {
-                  return Center(child: Text('Error: ${state.message}'));
-                }
-                return const SizedBox.shrink();
-              },
+                        );
+                      } else if (state is DistributorErrorState) {
+                        return Center(child: Text('Error: ${state.message}'));
+                      }
+                      return const SizedBox.shrink();
+                    },
+                  ),
+                ),
+              ],
             ),
           ),
         ],
@@ -260,36 +194,18 @@ class _DistributorManagementPageState extends State<DistributorManagementPage> {
             }),
           ],
         ),
-        Row(
-          children: [
-            SizedBox(
-              height: 34,
-              child: ElevatedButton(
-                onPressed: _openAddDistributorPage,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(horizontal: 14),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
-                ),
-                child: const Text('+ ADD DISTRIBUTOR', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
-              ),
+        SizedBox(
+          height: 34,
+          child: ElevatedButton(
+            onPressed: _openAddDistributorPage,
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.primary,
+              foregroundColor: Colors.white,
+              padding: const EdgeInsets.symmetric(horizontal: 14),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
             ),
-            const SizedBox(width: 10),
-            SizedBox(
-              height: 34,
-              child: OutlinedButton(
-                onPressed: () {},
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: AppColors.primary,
-                  side: const BorderSide(color: AppColors.primary, width: 1.5),
-                  padding: const EdgeInsets.symmetric(horizontal: 14),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
-                ),
-                child: const Text('EXPORT', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
-              ),
-            ),
-          ],
+            child: const Text('+ ADD DISTRIBUTOR', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
+          ),
         ),
       ],
     );

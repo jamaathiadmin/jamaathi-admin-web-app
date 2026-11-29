@@ -2,15 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_assets.dart';
-import '../../../../core/utils/date_formatter.dart';
 
 class Header extends StatelessWidget {
+  final String? title;
+  final String? subtitle;
   final ValueChanged<String>? onSearchChanged;
   final VoidCallback? onMenuPressed;
   final VoidCallback? onLogout;
 
   const Header({
     super.key,
+    this.title,
+    this.subtitle,
     this.onSearchChanged,
     this.onMenuPressed,
     this.onLogout,
@@ -19,7 +22,7 @@ class Header extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 48,
+      height: 52,
       padding: const EdgeInsets.symmetric(horizontal: 16),
       decoration: const BoxDecoration(
         color: AppColors.surface,
@@ -38,28 +41,31 @@ class Header extends StatelessWidget {
             ),
             const SizedBox(width: 8),
           ],
-          Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                'Welcome back, Admin',
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.textPrimary,
+          if (title != null && title!.isNotEmpty)
+            Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title!,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.textPrimary,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 1),
-              Text(
-                DateFormatter.formatHeaderDate(),
-                style: const TextStyle(
-                  fontSize: 10,
-                  color: AppColors.textSecondary,
-                ),
-              ),
-            ],
-          ),
+                if (subtitle != null && subtitle!.isNotEmpty) ...[
+                  const SizedBox(height: 1),
+                  Text(
+                    subtitle!,
+                    style: const TextStyle(
+                      fontSize: 10.5,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                ],
+              ],
+            ),
           const Spacer(),
 
           // Search Input Box (Width 200px, Height 32px, Font size 11px, borderRadius 16px)

@@ -1,3 +1,4 @@
+import '../../../../core/utils/date_formatter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/constants/app_colors.dart';
@@ -54,6 +55,7 @@ class _MasjidManagementPageState extends State<MasjidManagementPage> {
 
   @override
   Widget build(BuildContext context) {
+    final headerDate = DateFormatter.formatHeaderDate();
     final size = MediaQuery.of(context).size;
     final isDesktop = size.width >= 1024;
 
@@ -84,6 +86,8 @@ class _MasjidManagementPageState extends State<MasjidManagementPage> {
             child: Column(
               children: [
                 Header(
+                  title: 'Masjid',
+                  subtitle: headerDate,
                   onMenuPressed:
                       isDesktop ? null : () => _scaffoldKey.currentState?.openDrawer(),
                   onSearchChanged: (q) {
@@ -109,7 +113,7 @@ class _MasjidManagementPageState extends State<MasjidManagementPage> {
                         }).toList();
 
                         return SingleChildScrollView(
-                          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                          padding: const EdgeInsets.all(16),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
