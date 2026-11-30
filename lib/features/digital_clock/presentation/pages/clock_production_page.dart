@@ -427,20 +427,6 @@ class _ClockProductionPageState extends State<ClockProductionPage> {
                 ),
               ),
             ),
-            const SizedBox(width: 8),
-            SizedBox(
-              height: 32,
-              child: OutlinedButton(
-                onPressed: () {},
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: AppColors.primary,
-                  side: const BorderSide(color: AppColors.primary, width: 1.2),
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
-                ),
-                child: const Text('EXPORT', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
-              ),
-            ),
           ],
         ),
       ],

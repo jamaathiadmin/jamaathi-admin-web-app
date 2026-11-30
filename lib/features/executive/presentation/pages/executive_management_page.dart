@@ -191,24 +191,6 @@ class _ExecutiveManagementPageState extends State<ExecutiveManagementPage> {
             ExecutiveIdEntryField(
               onSubmitted: (execId) => _openExecutiveDetail(execId),
             ),
-            const SizedBox(width: 10),
-            SizedBox(
-              height: 34,
-              child: OutlinedButton(
-                onPressed: () {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Exporting data...')),
-                  );
-                },
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: AppColors.primary,
-                  side: const BorderSide(color: AppColors.primary),
-                  padding: const EdgeInsets.symmetric(horizontal: 14),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
-                ),
-                child: const Text('EXPORT', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
-              ),
-            ),
           ],
         ),
       ],

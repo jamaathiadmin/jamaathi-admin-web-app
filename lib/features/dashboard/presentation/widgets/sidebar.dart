@@ -18,6 +18,7 @@ class Sidebar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDigitalClockActive = activePage.contains('Clock') || activePage == 'Digital Clock' || activePage.contains('Assign');
+    final isReportsActive = activePage.contains('Report') || activePage == 'Reports';
 
     return Container(
       width: 200,
@@ -77,10 +78,22 @@ class Sidebar extends StatelessWidget {
                 ),
                 _buildNavItem(
                   title: 'Dispatch Management',
-                  assetPath: AppAssets.distributors,
+                  assetPath: AppAssets.dispatchManagement,
                   fallbackIcon: Icons.assignment_outlined,
                   pageKey: 'Dispatch Management',
                 ),
+
+                // Reports Section (White Container Box when active)
+                if (isReportsActive)
+                  _buildReportsExpandedSection()
+                else
+                  _buildNavItem(
+                    title: 'Reports',
+                    assetPath: AppAssets.masjid,
+                    fallbackIcon: Icons.mosque_outlined,
+                    pageKey: 'Masjid Report',
+                  ),
+
                 _buildNavItem(
                   title: 'Communication',
                   assetPath: AppAssets.communication,
@@ -112,6 +125,61 @@ class Sidebar extends StatelessWidget {
                 ),
               ],
             ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildReportsExpandedSection() {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 4),
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Top Header inside White Card
+          InkWell(
+            onTap: () => onPageSelected('Masjid Report'),
+            borderRadius: BorderRadius.circular(6),
+            child: const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+              child: Row(
+                children: [
+                  Icon(
+                     Icons.mosque_outlined,
+                    size: 16,
+                    color: Color(0xFF2563EB),
+                  ),
+                  SizedBox(width: 8),
+                  Text(
+                    'Reports',
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFF2563EB),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 4),
+
+          // Sub-items
+          _buildBulletSubItem(
+            title: 'Masjid Report',
+            pageKey: 'Masjid Report',
+            isSelected: activePage == 'Masjid Report' || activePage == 'Reports',
+          ),
+          _buildBulletSubItem(
+            title: 'Executive Report',
+            pageKey: 'Executive Report',
+            isSelected: activePage == 'Executive Report',
           ),
         ],
       ),

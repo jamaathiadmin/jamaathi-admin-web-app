@@ -16,6 +16,8 @@ import '../features/distributor/data/repositories/distributor_repository_impl.da
 import '../features/distributor/presentation/bloc/distributor_bloc.dart';
 import '../features/dispatch/data/repositories/dispatch_repository_impl.dart';
 import '../features/dispatch/presentation/bloc/dispatch_bloc.dart';
+import '../features/reports/data/repositories/reports_repository_impl.dart';
+import '../features/reports/presentation/bloc/reports_bloc.dart';
 
 class JamaathApp extends StatelessWidget {
   const JamaathApp({super.key});
@@ -57,6 +59,11 @@ class JamaathApp extends StatelessWidget {
         BlocProvider<DispatchBloc>(
           create: (_) => DispatchBloc(
             repository: DispatchRepositoryImpl(),
+          ),
+        ),
+        BlocProvider<ReportsBloc>(
+          create: (_) => ReportsBloc(
+            repository: ReportsRepositoryImpl(),
           ),
         ),
       ],
