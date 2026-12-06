@@ -90,7 +90,7 @@ class _DashboardPageState extends State<DashboardPage> {
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
-    final isDesktop = size.width >= 1024;
+    final isDesktop = size.width >= 850;
 
     return Scaffold(
       key: _scaffoldKey,
@@ -101,8 +101,10 @@ class _DashboardPageState extends State<DashboardPage> {
               child: Sidebar(
                 activePage: _activePage,
                 onPageSelected: (page) {
+                  if (Scaffold.of(context).isDrawerOpen) {
+                    Navigator.pop(context);
+                  }
                   _navigateToSidebarPage(page);
-                  Navigator.of(context).pop();
                 },
                 onLogout: _handleLogout,
               ),
@@ -151,104 +153,110 @@ class _DashboardPageState extends State<DashboardPage> {
                           return matchesQuery && matchesLoc && matchesStat;
                         }).toList();
 
-                        return SingleChildScrollView(
-                          padding: const EdgeInsets.all(16),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
+                        return RefreshIndicator(
+                          color: AppColors.primary,
+                          onRefresh: () async {
+                            context.read<DashboardBloc>().add(LoadDashboardDataEvent());
+                          },
+                          child: SingleChildScrollView(
+                            physics: const AlwaysScrollableScrollPhysics(),
+                            padding: const EdgeInsets.all(16),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                // Filter Toolbar
+                                FilterToolbar(
+                                  selectedLocation: state.selectedLocation,
+                                  selectedStatus: state.selectedStatus,
+                                  onLocationChanged: (loc) {
+                                    context.read<DashboardBloc>().add(
+                                          FilterChangedEvent(location: loc),
+                                        );
+                                  },
+                                  onStatusChanged: (st) {
+                                    context.read<DashboardBloc>().add(
+                                          FilterChangedEvent(status: st),
+                                        );
+                                  },
+                                  onExecutiveIdSubmitted: _openExecutiveDetail,
+                                  onAddExecutivePressed: _showAddExecutiveDialog,
+                                ),
+                                const SizedBox(height: 20),
 
-                              // Filter Toolbar
-                              FilterToolbar(
-                                selectedLocation: state.selectedLocation,
-                                selectedStatus: state.selectedStatus,
-                                onLocationChanged: (loc) {
-                                  context.read<DashboardBloc>().add(
-                                        FilterChangedEvent(location: loc),
-                                      );
-                                },
-                                onStatusChanged: (st) {
-                                  context.read<DashboardBloc>().add(
-                                        FilterChangedEvent(status: st),
-                                      );
-                                },
-                                onExecutiveIdSubmitted: _openExecutiveDetail,
-                                onAddExecutivePressed: _showAddExecutiveDialog,
-                              ),
-                              const SizedBox(height: 20),
+                                // KPI Metric Cards
+                                KpiCards(metrics: state.metrics),
+                                const SizedBox(height: 20),
 
-                              // KPI Metric Cards
-                              KpiCards(metrics: state.metrics),
-                              const SizedBox(height: 20),
-
-                              // Chart & Recent Activity
-                              if (isDesktop)
-                                Row(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Expanded(
-                                      flex: 65,
-                                      child: ActivityChart(
-                                        monthlyStats: state.monthlyStats,
+                                // Chart & Recent Activity
+                                if (isDesktop)
+                                  Row(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Expanded(
+                                        flex: 65,
+                                        child: ActivityChart(
+                                          monthlyStats: state.monthlyStats,
+                                        ),
                                       ),
-                                    ),
-                                    const SizedBox(width: 16),
-                                    Expanded(
-                                      flex: 35,
-                                      child: RecentActivityPanel(
-                                        activityLogs: state.activityLogs,
-                                        onViewAll: () {
-                                          ScaffoldMessenger.of(context).showSnackBar(
-                                            const SnackBar(
-                                              content: Text('Viewing activity logs...'),
-                                            ),
-                                          );
-                                        },
+                                      const SizedBox(width: 16),
+                                      Expanded(
+                                        flex: 35,
+                                        child: RecentActivityPanel(
+                                          activityLogs: state.activityLogs,
+                                          onViewAll: () {
+                                            ScaffoldMessenger.of(context).showSnackBar(
+                                              const SnackBar(
+                                                content: Text('Viewing activity logs...'),
+                                              ),
+                                            );
+                                          },
+                                        ),
                                       ),
-                                    ),
-                                  ],
-                                )
-                              else ...[
-                                ActivityChart(monthlyStats: state.monthlyStats),
-                                const SizedBox(height: 16),
-                                RecentActivityPanel(
-                                  activityLogs: state.activityLogs,
-                                  onViewAll: () {
+                                    ],
+                                  )
+                                else ...[
+                                  ActivityChart(monthlyStats: state.monthlyStats),
+                                  const SizedBox(height: 16),
+                                  RecentActivityPanel(
+                                    activityLogs: state.activityLogs,
+                                    onViewAll: () {
+                                      ScaffoldMessenger.of(context).showSnackBar(
+                                        const SnackBar(
+                                          content: Text('Viewing activity logs...'),
+                                        ),
+                                      );
+                                    },
+                                  ),
+                                ],
+                                const SizedBox(height: 20),
+
+                                // Data Table
+                                RecentAddedTable(
+                                  masjids: filteredMasjids,
+                                  onSelectMasjid: (m) => _openMasjidDetail(m.id),
+                                  onSearch: (q) {
+                                    context.read<DashboardBloc>().add(
+                                          FilterChangedEvent(search: q.trim()),
+                                        );
+                                  },
+                                  onExport: () {
                                     ScaffoldMessenger.of(context).showSnackBar(
                                       const SnackBar(
-                                        content: Text('Viewing activity logs...'),
+                                        content: Text('Exporting table records to CSV...'),
+                                      ),
+                                    );
+                                  },
+                                  onFilter: () {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      const SnackBar(
+                                        content: Text('Filter panel...'),
                                       ),
                                     );
                                   },
                                 ),
+                                const SizedBox(height: 32),
                               ],
-                              const SizedBox(height: 20),
-
-                              // Data Table
-                              RecentAddedTable(
-                                masjids: filteredMasjids,
-                                onSelectMasjid: (m) => _openMasjidDetail(m.id),
-                                onSearch: (q) {
-                                  context.read<DashboardBloc>().add(
-                                        FilterChangedEvent(search: q.trim()),
-                                      );
-                                },
-                                onExport: () {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(
-                                      content: Text('Exporting table records to CSV...'),
-                                    ),
-                                  );
-                                },
-                                onFilter: () {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(
-                                      content: Text('Filter panel...'),
-                                    ),
-                                  );
-                                },
-                              ),
-                              const SizedBox(height: 32),
-                            ],
+                            ),
                           ),
                         );
                       } else if (state is DashboardErrorState) {

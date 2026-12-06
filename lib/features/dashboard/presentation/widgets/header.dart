@@ -21,9 +21,12 @@ class Header extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final screenWidth = MediaQuery.of(context).size.width;
+    final isMobile = screenWidth < 600;
+
     return Container(
       height: 52,
-      padding: const EdgeInsets.symmetric(horizontal: 16),
+      padding: const EdgeInsets.symmetric(horizontal: 14),
       decoration: const BoxDecoration(
         color: AppColors.surface,
         border: Border(
@@ -36,41 +39,50 @@ class Header extends StatelessWidget {
             IconButton(
               padding: EdgeInsets.zero,
               constraints: const BoxConstraints(),
-              icon: const Icon(Icons.menu, size: 18),
+              icon: const Icon(Icons.menu, size: 20),
               onPressed: onMenuPressed,
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: 10),
           ],
           if (title != null && title!.isNotEmpty)
-            Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title!,
-                  style: const TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.textPrimary,
-                  ),
-                ),
-                if (subtitle != null && subtitle!.isNotEmpty) ...[
-                  const SizedBox(height: 1),
+            Expanded(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
                   Text(
-                    subtitle!,
+                    title!,
                     style: const TextStyle(
-                      fontSize: 10.5,
-                      color: AppColors.textSecondary,
+                      fontSize: 14.5,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.textPrimary,
                     ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
+                  if (subtitle != null && subtitle!.isNotEmpty) ...[
+                    const SizedBox(height: 1),
+                    Text(
+                      subtitle!,
+                      style: const TextStyle(
+                        fontSize: 10,
+                        color: AppColors.textSecondary,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
                 ],
-              ],
-            ),
-          const Spacer(),
+              ),
+            )
+          else
+            const Spacer(),
 
-          // Search Input Box (Width 200px, Height 32px, Font size 11px, borderRadius 16px)
+          const SizedBox(width: 8),
+
+          // Responsive Search Input Box
           Container(
-            width: 200,
+            width: isMobile ? 120 : 180,
             height: 32,
             decoration: BoxDecoration(
               color: AppColors.background,
@@ -81,7 +93,7 @@ class Header extends StatelessWidget {
               onChanged: onSearchChanged,
               style: const TextStyle(fontSize: 11),
               decoration: InputDecoration(
-                hintText: 'Search anything...',
+                hintText: isMobile ? 'Search...' : 'Search anything...',
                 hintStyle: const TextStyle(
                   color: AppColors.textMuted,
                   fontSize: 11,
@@ -102,7 +114,7 @@ class Header extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 10),
 
           // Notification Bell
           Stack(
@@ -135,9 +147,9 @@ class Header extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 10),
 
-          // User Avatar (CircleAvatar radius 16px)
+          // User Avatar
           PopupMenuButton<String>(
             onSelected: (val) {
               if (val == 'logout' && onLogout != null) {
@@ -174,15 +186,15 @@ class Header extends StatelessWidget {
             child: Row(
               children: [
                 const CircleAvatar(
-                  radius: 16,
+                  radius: 15,
                   backgroundColor: AppColors.primaryLight,
-                  child: Icon(Icons.person, color: AppColors.primary, size: 16),
+                  child: Icon(Icons.person, color: AppColors.primary, size: 15),
                 ),
-                const SizedBox(width: 4),
+                const SizedBox(width: 3),
                 SvgPicture.asset(
                   AppAssets.chevronDown,
-                  width: 10,
-                  height: 10,
+                  width: 9,
+                  height: 9,
                 ),
               ],
             ),

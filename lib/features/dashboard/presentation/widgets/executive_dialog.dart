@@ -73,8 +73,11 @@ class _ExecutiveDialogState extends State<ExecutiveDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final screenWidth = MediaQuery.of(context).size.width;
+    final panelWidth = screenWidth < 600 ? screenWidth : 560.0;
+
     return Container(
-      width: 550, // Width 550px sliding in from right edge
+      width: panelWidth,
       height: double.infinity,
       color: AppColors.surface,
       child: Form(
