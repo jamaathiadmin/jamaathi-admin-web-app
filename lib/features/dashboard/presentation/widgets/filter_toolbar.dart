@@ -24,6 +24,9 @@ class FilterToolbar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final screenWidth = MediaQuery.of(context).size.width;
+    final isMobile = screenWidth < 600;
+
     final locations = [
       'All Locations',
       'Anna Nagar, Chennai',
@@ -37,138 +40,148 @@ class FilterToolbar extends StatelessWidget {
       'Inactive',
     ];
 
+    final filterRow = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        // Date Range
+        Container(
+          height: 34,
+          padding: const EdgeInsets.symmetric(horizontal: 10),
+          decoration: BoxDecoration(
+            color: AppColors.surface,
+            borderRadius: BorderRadius.circular(6),
+            border: Border.all(color: AppColors.border),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SvgPicture.asset(
+                AppAssets.calendar,
+                width: 14,
+                height: 14,
+                placeholderBuilder: (context) => const Icon(
+                  Icons.calendar_today_outlined,
+                  size: 14,
+                  color: AppColors.textSecondary,
+                ),
+              ),
+              const SizedBox(width: 6),
+              const Text(
+                'Dec 24 - Dec 31',
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w500,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(width: 8),
+
+        // Location Dropdown
+        Container(
+          height: 34,
+          padding: const EdgeInsets.symmetric(horizontal: 10),
+          decoration: BoxDecoration(
+            color: AppColors.surface,
+            borderRadius: BorderRadius.circular(6),
+            border: Border.all(color: AppColors.border),
+          ),
+          child: DropdownButtonHideUnderline(
+            child: DropdownButton<String>(
+              value: locations.contains(selectedLocation)
+                  ? selectedLocation
+                  : locations.first,
+              icon: Padding(
+                padding: const EdgeInsets.only(left: 6),
+                child: SvgPicture.asset(
+                  AppAssets.chevronDown,
+                  width: 12,
+                  height: 12,
+                ),
+              ),
+              style: const TextStyle(
+                fontSize: 12,
+                color: AppColors.textPrimary,
+                fontWeight: FontWeight.w500,
+              ),
+              onChanged: (val) {
+                if (val != null) onLocationChanged(val);
+              },
+              items: locations.map((loc) {
+                return DropdownMenuItem(value: loc, child: Text(loc));
+              }).toList(),
+            ),
+          ),
+        ),
+        const SizedBox(width: 8),
+
+        // Status Dropdown
+        Container(
+          height: 34,
+          padding: const EdgeInsets.symmetric(horizontal: 10),
+          decoration: BoxDecoration(
+            color: AppColors.surface,
+            borderRadius: BorderRadius.circular(6),
+            border: Border.all(color: AppColors.border),
+          ),
+          child: DropdownButtonHideUnderline(
+            child: DropdownButton<String>(
+              value: statuses.contains(selectedStatus)
+                  ? selectedStatus
+                  : statuses.first,
+              icon: Padding(
+                padding: const EdgeInsets.only(left: 6),
+                child: SvgPicture.asset(
+                  AppAssets.chevronDown,
+                  width: 12,
+                  height: 12,
+                ),
+              ),
+              style: const TextStyle(
+                fontSize: 12,
+                color: AppColors.textPrimary,
+                fontWeight: FontWeight.w500,
+              ),
+              onChanged: (val) {
+                if (val != null) onStatusChanged(val);
+              },
+              items: statuses.map((st) {
+                return DropdownMenuItem(value: st, child: Text(st));
+              }).toList(),
+            ),
+          ),
+        ),
+      ],
+    );
+
+    final actionWidget = onExecutiveIdSubmitted != null
+        ? ExecutiveIdEntryField(onSubmitted: onExecutiveIdSubmitted!)
+        : ExecutiveIdEntryField(
+            onSubmitted: (_) => onAddExecutivePressed(),
+          );
+
+    if (isMobile) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            physics: const BouncingScrollPhysics(),
+            child: filterRow,
+          ),
+          const SizedBox(height: 10),
+          actionWidget,
+        ],
+      );
+    }
+
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        // Left Filters
-        Wrap(
-          spacing: 10,
-          runSpacing: 8,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            // Date Range
-            Container(
-              height: 34,
-              padding: const EdgeInsets.symmetric(horizontal: 10),
-              decoration: BoxDecoration(
-                color: AppColors.surface,
-                borderRadius: BorderRadius.circular(6),
-                border: Border.all(color: AppColors.border),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  SvgPicture.asset(
-                    AppAssets.calendar,
-                    width: 14,
-                    height: 14,
-                    placeholderBuilder: (context) => const Icon(
-                      Icons.calendar_today_outlined,
-                      size: 14,
-                      color: AppColors.textSecondary,
-                    ),
-                  ),
-                  const SizedBox(width: 6),
-                  const Text(
-                    'Dec 24 - Dec 31',
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w500,
-                      color: AppColors.textPrimary,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
-            // Location Dropdown
-            Container(
-              height: 34,
-              padding: const EdgeInsets.symmetric(horizontal: 10),
-              decoration: BoxDecoration(
-                color: AppColors.surface,
-                borderRadius: BorderRadius.circular(6),
-                border: Border.all(color: AppColors.border),
-              ),
-              child: DropdownButtonHideUnderline(
-                child: DropdownButton<String>(
-                  value: locations.contains(selectedLocation)
-                      ? selectedLocation
-                      : locations.first,
-                  icon: Padding(
-                    padding: const EdgeInsets.only(left: 6),
-                    child: SvgPicture.asset(
-                      AppAssets.chevronDown,
-                      width: 12,
-                      height: 12,
-                    ),
-                  ),
-                  style: const TextStyle(
-                    fontSize: 12,
-                    color: AppColors.textPrimary,
-                    fontWeight: FontWeight.w500,
-                  ),
-                  onChanged: (val) {
-                    if (val != null) onLocationChanged(val);
-                  },
-                  items: locations.map((loc) {
-                    return DropdownMenuItem(value: loc, child: Text(loc));
-                  }).toList(),
-                ),
-              ),
-            ),
-
-            // Status Dropdown
-            Container(
-              height: 34,
-              padding: const EdgeInsets.symmetric(horizontal: 10),
-              decoration: BoxDecoration(
-                color: AppColors.surface,
-                borderRadius: BorderRadius.circular(6),
-                border: Border.all(color: AppColors.border),
-              ),
-              child: DropdownButtonHideUnderline(
-                child: DropdownButton<String>(
-                  value: statuses.contains(selectedStatus)
-                      ? selectedStatus
-                      : statuses.first,
-                  icon: Padding(
-                    padding: const EdgeInsets.only(left: 6),
-                    child: SvgPicture.asset(
-                      AppAssets.chevronDown,
-                      width: 12,
-                      height: 12,
-                    ),
-                  ),
-                  style: const TextStyle(
-                    fontSize: 12,
-                    color: AppColors.textPrimary,
-                    fontWeight: FontWeight.w500,
-                  ),
-                  onChanged: (val) {
-                    if (val != null) onStatusChanged(val);
-                  },
-                  items: statuses.map((st) {
-                    return DropdownMenuItem(value: st, child: Text(st));
-                  }).toList(),
-                ),
-              ),
-            ),
-          ],
-        ),
-
-        // Right Action Buttons (Executive ID input)
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (onExecutiveIdSubmitted != null)
-              ExecutiveIdEntryField(onSubmitted: onExecutiveIdSubmitted!)
-            else
-              ExecutiveIdEntryField(
-                onSubmitted: (_) => onAddExecutivePressed(),
-              ),
-          ],
-        ),
+        filterRow,
+        actionWidget,
       ],
     );
   }

@@ -29,6 +29,9 @@ class _DispatchTableListState extends State<DispatchTableList> {
 
   @override
   Widget build(BuildContext context) {
+    final screenWidth = MediaQuery.of(context).size.width;
+    final isMobile = screenWidth < 550;
+
     final totalRows = widget.dispatches.length;
     final totalPages = (totalRows / _rowsPerPage).ceil().clamp(1, 999);
 
@@ -45,7 +48,78 @@ class _DispatchTableListState extends State<DispatchTableList> {
     final isAllSelected = displayed.isNotEmpty &&
         displayed.every((d) => _selectedOrderNos.contains(d.orderNo));
 
+    final searchAndButtonsRow = Row(
+      children: [
+        Expanded(
+          child: SizedBox(
+            height: 32,
+            child: TextField(
+              onChanged: widget.onSearch,
+              style: const TextStyle(fontSize: 11),
+              decoration: InputDecoration(
+                hintText: 'Search...',
+                hintStyle: const TextStyle(color: AppColors.textMuted, fontSize: 11),
+                contentPadding: const EdgeInsets.symmetric(horizontal: 10),
+                prefixIcon: Padding(
+                  padding: const EdgeInsets.all(8),
+                  child: SvgPicture.asset(
+                    AppAssets.search,
+                    width: 14,
+                    height: 14,
+                  ),
+                ),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(6),
+                  borderSide: const BorderSide(color: AppColors.border),
+                ),
+              ),
+            ),
+          ),
+        ),
+        if (widget.onExport != null) ...[
+          const SizedBox(width: 8),
+          SizedBox(
+            height: 30,
+            child: OutlinedButton(
+              onPressed: widget.onExport,
+              style: OutlinedButton.styleFrom(
+                foregroundColor: AppColors.primary,
+                side: const BorderSide(color: AppColors.primary, width: 1.5),
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(6),
+                ),
+              ),
+              child: const Text(
+                'EXPORT',
+                style: TextStyle(
+                  fontSize: 10.5,
+                  fontWeight: FontWeight.bold,
+                  letterSpacing: 0.3,
+                ),
+              ),
+            ),
+          ),
+        ],
+        const SizedBox(width: 6),
+        SizedBox(
+          width: 32,
+          height: 32,
+          child: IconButton(
+            padding: EdgeInsets.zero,
+            icon: SvgPicture.asset(
+              AppAssets.filter,
+              width: 32,
+              height: 32,
+            ),
+            onPressed: () {},
+          ),
+        ),
+      ],
+    );
+
     return Container(
+      clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(10),
@@ -54,186 +128,160 @@ class _DispatchTableListState extends State<DispatchTableList> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Toolbar
+          // Table Toolbar
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-            child: Row(
-              children: [
-                const Text(
-                  'Dispatches Table List',
-                  style: TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.textPrimary,
-                  ),
-                ),
-                const Spacer(),
-                SizedBox(
-                  width: 200,
-                  height: 36,
-                  child: TextField(
-                    onChanged: widget.onSearch,
-                    style: const TextStyle(fontSize: 13),
-                    decoration: InputDecoration(
-                      hintText: 'Search...',
-                      hintStyle: const TextStyle(color: AppColors.textMuted, fontSize: 13),
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 12),
-                      prefixIcon: Padding(
-                        padding: const EdgeInsets.all(10),
-                        child: SvgPicture.asset(AppAssets.search, width: 16, height: 16),
-                      ),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(6),
-                        borderSide: const BorderSide(color: AppColors.border),
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                SizedBox(
-                  height: 34,
-                  child: OutlinedButton(
-                    onPressed: widget.onExport,
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: AppColors.primary,
-                      side: const BorderSide(color: AppColors.primary, width: 1.5),
-                      padding: const EdgeInsets.symmetric(horizontal: 14),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
-                    ),
-                    child: const Text('EXPORT', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                SizedBox(
-                  width: 34,
-                  height: 34,
-                  child: IconButton(
-                    padding: EdgeInsets.zero,
-                    icon: SvgPicture.asset(AppAssets.filter, width: 34, height: 34),
-                    onPressed: () {},
-                  ),
-                ),
-              ],
-            ),
-          ),
-
-          // Edge-to-Edge Heading Divider (#545455)
-          const Divider(color: Color(0xFF545455), thickness: 1, height: 1),
-
-          // Dynamic DataTable
-          LayoutBuilder(
-            builder: (context, constraints) {
-              const int numColumns = 12;
-              const double horizontalMargin = 20.0;
-              const double estimatedContentWidth = 950.0;
-              final double availableWidth = constraints.maxWidth - (horizontalMargin * 2);
-              final double computedSpacing = (availableWidth - estimatedContentWidth) / (numColumns - 1);
-              final double columnSpacing = computedSpacing.clamp(14.0, 80.0);
-
-              return SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(minWidth: constraints.maxWidth),
-                  child: DataTable(
-                    showCheckboxColumn: false,
-                    horizontalMargin: horizontalMargin,
-                    columnSpacing: columnSpacing,
-                    headingRowHeight: 44,
-                    dataRowMinHeight: 48,
-                    dataRowMaxHeight: 52,
-                    headingRowColor: WidgetStateProperty.all(Colors.white),
-                    columns: [
-                      DataColumn(
-                        label: AppCheckbox(
-                          value: isAllSelected,
-                          onChanged: (val) {
-                            setState(() {
-                              if (val == true) {
-                                _selectedOrderNos.addAll(displayed.map((d) => d.orderNo));
-                              } else {
-                                _selectedOrderNos.clear();
-                              }
-                            });
-                          },
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            child: isMobile
+                ? Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Dispatches Table List',
+                        style: TextStyle(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.textPrimary,
                         ),
                       ),
-                      DataColumn(label: _buildHeaderCell('Order No.')),
-                      DataColumn(label: _buildHeaderCell('Date')),
-                      DataColumn(label: _buildHeaderCell('Distributor ID')),
-                      DataColumn(label: _buildHeaderCell('Distributor Name')),
-                      DataColumn(label: _buildHeaderCell('Contact Person')),
-                      DataColumn(label: _buildHeaderCell('Location')),
-                      DataColumn(label: _buildHeaderCell('Total Devices')),
-                      DataColumn(label: _buildHeaderCell('Dispatched')),
-                      DataColumn(label: _buildHeaderCell('Pending')),
-                      DataColumn(label: _buildHeaderCell('Status')),
-                      DataColumn(label: _buildHeaderCell('Action', hasSort: false)),
+                      const SizedBox(height: 10),
+                      searchAndButtonsRow,
                     ],
-                    rows: displayed.map((d) {
-                      final isSel = _selectedOrderNos.contains(d.orderNo);
+                  )
+                : Row(
+                    children: [
+                      const Text(
+                        'Dispatches Table List',
+                        style: TextStyle(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                      const Spacer(),
+                      SizedBox(
+                        width: 320,
+                        child: searchAndButtonsRow,
+                      ),
+                    ],
+                  ),
+          ),
 
-                      return DataRow(
-                        selected: isSel,
-                        cells: [
-                          DataCell(
-                            AppCheckbox(
-                              value: isSel,
+          const Divider(color: AppColors.border, thickness: 1, height: 1),
+
+          // Scrollable Table Area
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxHeight: 480),
+            child: SingleChildScrollView(
+              physics: const BouncingScrollPhysics(),
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  return SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    physics: const BouncingScrollPhysics(),
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(minWidth: constraints.maxWidth < 900 ? 900 : constraints.maxWidth),
+                      child: DataTable(
+                        showCheckboxColumn: false,
+                        horizontalMargin: 16,
+                        columnSpacing: 20,
+                        headingRowHeight: 34,
+                        dataRowMinHeight: 38,
+                        dataRowMaxHeight: 38,
+                        headingRowColor: WidgetStateProperty.all(const Color(0xFFF8FAFC)),
+                        columns: [
+                          DataColumn(
+                            label: AppCheckbox(
+                              value: isAllSelected,
                               onChanged: (val) {
                                 setState(() {
                                   if (val == true) {
-                                    _selectedOrderNos.add(d.orderNo);
+                                    _selectedOrderNos.addAll(displayed.map((d) => d.orderNo));
                                   } else {
-                                    _selectedOrderNos.remove(d.orderNo);
+                                    _selectedOrderNos.clear();
                                   }
                                 });
                               },
                             ),
                           ),
-                          DataCell(
-                            Text(
-                              d.orderNo,
-                              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: AppColors.textPrimary),
-                            ),
-                          ),
-                          DataCell(Text(d.date, style: const TextStyle(fontSize: 13))),
-                          DataCell(
-                            Text(
-                              d.distributorId,
-                              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: AppColors.primary),
-                            ),
-                          ),
-                          DataCell(Text(d.distributorName, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600))),
-                          DataCell(Text(d.contactPerson, style: const TextStyle(fontSize: 13))),
-                          DataCell(Text(d.location, style: const TextStyle(fontSize: 13, color: AppColors.textSecondary))),
-                          DataCell(Text('${d.totalDevices}', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold))),
-                          DataCell(Text('${d.dispatched}', style: const TextStyle(fontSize: 13, color: AppColors.success, fontWeight: FontWeight.bold))),
-                          DataCell(Text('${d.pending}', style: TextStyle(fontSize: 13, color: d.pending > 0 ? AppColors.error : AppColors.textMuted, fontWeight: FontWeight.bold))),
-                          DataCell(StatusBadge(status: d.status)),
-                          DataCell(
-                            IconButton(
-                              icon: const Icon(Icons.more_horiz, color: AppColors.textSecondary),
-                              onPressed: () {},
-                            ),
-                          ),
+                          DataColumn(label: _buildHeaderCell('Order No.')),
+                          DataColumn(label: _buildHeaderCell('Date')),
+                          DataColumn(label: _buildHeaderCell('Distributor ID')),
+                          DataColumn(label: _buildHeaderCell('Distributor Name')),
+                          DataColumn(label: _buildHeaderCell('Contact Person')),
+                          DataColumn(label: _buildHeaderCell('Location')),
+                          DataColumn(label: _buildHeaderCell('Total Devices')),
+                          DataColumn(label: _buildHeaderCell('Dispatched')),
+                          DataColumn(label: _buildHeaderCell('Pending')),
+                          DataColumn(label: _buildHeaderCell('Status')),
+                          DataColumn(label: _buildHeaderCell('Action', hasSort: false)),
                         ],
-                      );
-                    }).toList(),
-                  ),
-                ),
-              );
-            },
+                        rows: displayed.map((d) {
+                          final isSel = _selectedOrderNos.contains(d.orderNo);
+
+                          return DataRow(
+                            selected: isSel,
+                            cells: [
+                              DataCell(
+                                AppCheckbox(
+                                  value: isSel,
+                                  onChanged: (val) {
+                                    setState(() {
+                                      if (val == true) {
+                                        _selectedOrderNos.add(d.orderNo);
+                                      } else {
+                                        _selectedOrderNos.remove(d.orderNo);
+                                      }
+                                    });
+                                  },
+                                ),
+                              ),
+                              DataCell(
+                                Text(
+                                  d.orderNo,
+                                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 11, color: AppColors.textPrimary),
+                                ),
+                              ),
+                              DataCell(Text(d.date, style: const TextStyle(fontSize: 11))),
+                              DataCell(
+                                Text(
+                                  d.distributorId,
+                                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 11, color: AppColors.primary),
+                                ),
+                              ),
+                              DataCell(Text(d.distributorName, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600))),
+                              DataCell(Text(d.contactPerson, style: const TextStyle(fontSize: 11))),
+                              DataCell(Text(d.location, style: const TextStyle(fontSize: 11, color: AppColors.textSecondary))),
+                              DataCell(Text('${d.totalDevices}', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold))),
+                              DataCell(Text('${d.dispatched}', style: const TextStyle(fontSize: 11, color: AppColors.successText, fontWeight: FontWeight.bold))),
+                              DataCell(Text('${d.pending}', style: TextStyle(fontSize: 11, color: d.pending > 0 ? AppColors.errorText : AppColors.textMuted, fontWeight: FontWeight.bold))),
+                              DataCell(StatusBadge(status: d.status)),
+                              DataCell(
+                                IconButton(
+                                  icon: const Icon(Icons.more_horiz, color: AppColors.textSecondary, size: 18),
+                                  onPressed: () {},
+                                ),
+                              ),
+                            ],
+                          );
+                        }).toList(),
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
           ),
           const Divider(color: AppColors.border, height: 1),
 
           // Pagination Controls
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             child: Row(
               children: [
-                const Text('Show rows:', style: TextStyle(fontSize: 13, color: AppColors.textSecondary)),
+                const Text('Show rows:', style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
                 const SizedBox(width: 8),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  padding: const EdgeInsets.symmetric(horizontal: 6),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(6),
                     border: Border.all(color: AppColors.border),
@@ -241,8 +289,8 @@ class _DispatchTableListState extends State<DispatchTableList> {
                   child: DropdownButtonHideUnderline(
                     child: DropdownButton<int>(
                       value: _rowsPerPage,
-                      icon: const Icon(Icons.arrow_drop_down, size: 18),
-                      style: const TextStyle(fontSize: 13, color: AppColors.textPrimary),
+                      icon: const Icon(Icons.arrow_drop_down, size: 16),
+                      style: const TextStyle(fontSize: 11, color: AppColors.textPrimary),
                       onChanged: (val) {
                         if (val != null) {
                           setState(() {
@@ -262,7 +310,9 @@ class _DispatchTableListState extends State<DispatchTableList> {
                 ),
                 const Spacer(),
                 IconButton(
-                  icon: const Icon(Icons.chevron_left, size: 20),
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints(),
+                  icon: const Icon(Icons.chevron_left, size: 18),
                   onPressed: _currentPage > 1 ? () => setState(() => _currentPage--) : null,
                 ),
                 ...List.generate(
@@ -274,8 +324,8 @@ class _DispatchTableListState extends State<DispatchTableList> {
                     return InkWell(
                       onTap: () => setState(() => _currentPage = pageNum),
                       child: Container(
-                        margin: const EdgeInsets.symmetric(horizontal: 4),
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                        margin: const EdgeInsets.symmetric(horizontal: 3),
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                         decoration: BoxDecoration(
                           color: isSelected ? AppColors.primary : Colors.transparent,
                           borderRadius: BorderRadius.circular(4),
@@ -284,7 +334,7 @@ class _DispatchTableListState extends State<DispatchTableList> {
                         child: Text(
                           '$pageNum',
                           style: TextStyle(
-                            fontSize: 12,
+                            fontSize: 11,
                             fontWeight: FontWeight.bold,
                             color: isSelected ? Colors.white : AppColors.textPrimary,
                           ),
@@ -296,13 +346,13 @@ class _DispatchTableListState extends State<DispatchTableList> {
                 if (totalPages > 5) ...[
                   const Padding(
                     padding: EdgeInsets.symmetric(horizontal: 4),
-                    child: Text('...', style: TextStyle(color: AppColors.textSecondary)),
+                    child: Text('...', style: TextStyle(color: AppColors.textSecondary, fontSize: 11)),
                   ),
                   InkWell(
                     onTap: () => setState(() => _currentPage = totalPages),
                     child: Container(
-                      margin: const EdgeInsets.symmetric(horizontal: 4),
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                      margin: const EdgeInsets.symmetric(horizontal: 3),
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(4),
                         border: Border.all(color: AppColors.border),
@@ -310,7 +360,7 @@ class _DispatchTableListState extends State<DispatchTableList> {
                       child: Text(
                         '$totalPages',
                         style: const TextStyle(
-                          fontSize: 12,
+                          fontSize: 11,
                           fontWeight: FontWeight.bold,
                           color: AppColors.textPrimary,
                         ),
@@ -319,7 +369,9 @@ class _DispatchTableListState extends State<DispatchTableList> {
                   ),
                 ],
                 IconButton(
-                  icon: const Icon(Icons.chevron_right, size: 20),
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints(),
+                  icon: const Icon(Icons.chevron_right, size: 18),
                   onPressed: _currentPage < totalPages ? () => setState(() => _currentPage++) : null,
                 ),
               ],
@@ -330,7 +382,7 @@ class _DispatchTableListState extends State<DispatchTableList> {
     );
   }
 
-  static const TextStyle _headerStyle = TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.textSecondary);
+  static const TextStyle _headerStyle = TextStyle(fontSize: 10.5, fontWeight: FontWeight.w600, color: AppColors.textSecondary);
 
   static Widget _buildHeaderCell(String label, {bool hasSort = true}) {
     return Row(
@@ -339,7 +391,7 @@ class _DispatchTableListState extends State<DispatchTableList> {
         Text(label, style: _headerStyle),
         if (hasSort) ...[
           const SizedBox(width: 4),
-          const Icon(Icons.unfold_more, size: 14, color: Color(0xFF94A3B8)),
+          const Icon(Icons.unfold_more, size: 13, color: Color(0xFF94A3B8)),
         ],
       ],
     );

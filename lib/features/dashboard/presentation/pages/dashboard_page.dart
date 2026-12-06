@@ -98,11 +98,13 @@ class _DashboardPageState extends State<DashboardPage> {
       drawer: isDesktop
           ? null
           : Drawer(
+              width: 210,
               child: Sidebar(
+                width: 210,
                 activePage: _activePage,
                 onPageSelected: (page) {
-                  if (Scaffold.of(context).isDrawerOpen) {
-                    Navigator.pop(context);
+                  if (Navigator.of(context).canPop()) {
+                    Navigator.of(context).pop();
                   }
                   _navigateToSidebarPage(page);
                 },

@@ -37,6 +37,9 @@ class _RecentAddedTableState extends State<RecentAddedTable> {
 
   @override
   Widget build(BuildContext context) {
+    final screenWidth = MediaQuery.of(context).size.width;
+    final isMobile = screenWidth < 550;
+
     final totalRows = widget.masjids.length;
     final totalPages = (totalRows / _rowsPerPage).ceil().clamp(1, 999);
 
@@ -53,7 +56,78 @@ class _RecentAddedTableState extends State<RecentAddedTable> {
     final isAllSelected = displayed.isNotEmpty &&
         displayed.every((m) => _selectedIds.contains(m.id));
 
+    final searchAndButtonsRow = Row(
+      children: [
+        Expanded(
+          child: SizedBox(
+            height: 32,
+            child: TextField(
+              onChanged: widget.onSearch,
+              style: const TextStyle(fontSize: 11),
+              decoration: InputDecoration(
+                hintText: 'Search...',
+                hintStyle: const TextStyle(color: AppColors.textMuted, fontSize: 11),
+                contentPadding: const EdgeInsets.symmetric(horizontal: 10),
+                prefixIcon: Padding(
+                  padding: const EdgeInsets.all(8),
+                  child: SvgPicture.asset(
+                    AppAssets.search,
+                    width: 14,
+                    height: 14,
+                  ),
+                ),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(6),
+                  borderSide: const BorderSide(color: AppColors.border),
+                ),
+              ),
+            ),
+          ),
+        ),
+        if (widget.onExport != null) ...[
+          const SizedBox(width: 8),
+          SizedBox(
+            height: 30,
+            child: OutlinedButton(
+              onPressed: widget.onExport,
+              style: OutlinedButton.styleFrom(
+                foregroundColor: AppColors.primary,
+                side: const BorderSide(color: AppColors.primary, width: 1.5),
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(6),
+                ),
+              ),
+              child: const Text(
+                'EXPORT',
+                style: TextStyle(
+                  fontSize: 10.5,
+                  fontWeight: FontWeight.bold,
+                  letterSpacing: 0.3,
+                ),
+              ),
+            ),
+          ),
+        ],
+        const SizedBox(width: 6),
+        SizedBox(
+          width: 32,
+          height: 32,
+          child: IconButton(
+            padding: EdgeInsets.zero,
+            icon: SvgPicture.asset(
+              AppAssets.filter,
+              width: 32,
+              height: 32,
+            ),
+            onPressed: widget.onFilter ?? () {},
+          ),
+        ),
+      ],
+    );
+
     return Container(
+      clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(10),
@@ -62,84 +136,42 @@ class _RecentAddedTableState extends State<RecentAddedTable> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Table Toolbar with Padding
+          // Table Toolbar
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            child: Row(
-              children: [
-                const Text(
-                  'Recent Added List',
-                  style: TextStyle(
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.textPrimary,
-                  ),
-                ),
-                const Spacer(),
-                SizedBox(
-                  width: 180,
-                  height: 32,
-                  child: TextField(
-                    onChanged: widget.onSearch,
-                    style: const TextStyle(fontSize: 11),
-                    decoration: InputDecoration(
-                      hintText: 'Search...',
-                      hintStyle: const TextStyle(color: AppColors.textMuted, fontSize: 11),
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 10),
-                      prefixIcon: Padding(
-                        padding: const EdgeInsets.all(8),
-                        child: SvgPicture.asset(
-                          AppAssets.search,
-                          width: 14,
-                          height: 14,
+            child: isMobile
+                ? Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Recent Added List',
+                        style: TextStyle(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.textPrimary,
                         ),
                       ),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(6),
-                        borderSide: const BorderSide(color: AppColors.border),
+                      const SizedBox(height: 10),
+                      searchAndButtonsRow,
+                    ],
+                  )
+                : Row(
+                    children: [
+                      const Text(
+                        'Recent Added List',
+                        style: TextStyle(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.textPrimary,
+                        ),
                       ),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                SizedBox(
-                  height: 32,
-                  child: OutlinedButton(
-                    onPressed: widget.onExport,
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: AppColors.primary,
-                      side: const BorderSide(color: AppColors.primary, width: 1.5),
-                      padding: const EdgeInsets.symmetric(horizontal: 12),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(6),
+                      const Spacer(),
+                      SizedBox(
+                        width: 320,
+                        child: searchAndButtonsRow,
                       ),
-                    ),
-                    child: const Text(
-                      'EXPORT',
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.bold,
-                        letterSpacing: 0.3,
-                      ),
-                    ),
+                    ],
                   ),
-                ),
-                const SizedBox(width: 8),
-                SizedBox(
-                  width: 32,
-                  height: 32,
-                  child: IconButton(
-                    padding: EdgeInsets.zero,
-                    icon: SvgPicture.asset(
-                      AppAssets.filter,
-                      width: 32,
-                      height: 32,
-                    ),
-                    onPressed: widget.onFilter ?? () {},
-                  ),
-                ),
-              ],
-            ),
           ),
 
           // Edge-to-Edge Heading Divider
@@ -153,12 +185,14 @@ class _RecentAddedTableState extends State<RecentAddedTable> {
           ConstrainedBox(
             constraints: const BoxConstraints(maxHeight: 380),
             child: SingleChildScrollView(
+              physics: const BouncingScrollPhysics(),
               child: LayoutBuilder(
                 builder: (context, constraints) {
                   return SingleChildScrollView(
                     scrollDirection: Axis.horizontal,
+                    physics: const BouncingScrollPhysics(),
                     child: ConstrainedBox(
-                      constraints: BoxConstraints(minWidth: constraints.maxWidth),
+                      constraints: BoxConstraints(minWidth: constraints.maxWidth < 780 ? 780 : constraints.maxWidth),
                       child: DataTable(
                         showCheckboxColumn: false,
                         horizontalMargin: 16,
@@ -313,7 +347,7 @@ class _RecentAddedTableState extends State<RecentAddedTable> {
           ),
           const Divider(color: AppColors.border, height: 1),
 
-          // Pagination Controls with Padding
+          // Pagination Controls
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             child: Row(

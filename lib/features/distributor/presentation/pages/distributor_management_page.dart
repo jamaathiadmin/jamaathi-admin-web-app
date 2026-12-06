@@ -60,7 +60,7 @@ class _DistributorManagementPageState extends State<DistributorManagementPage> {
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
-    final isDesktop = size.width >= 1024;
+    final isDesktop = size.width >= 850;
 
     return Scaffold(
       key: _scaffoldKey,
@@ -68,11 +68,15 @@ class _DistributorManagementPageState extends State<DistributorManagementPage> {
       drawer: isDesktop
           ? null
           : Drawer(
+              width: 210,
               child: Sidebar(
+                width: 210,
                 activePage: _activePage,
                 onPageSelected: (page) {
+                  if (Navigator.of(context).canPop()) {
+                    Navigator.of(context).pop();
+                  }
                   _navigateToPage(page);
-                  Navigator.of(context).pop();
                 },
                 onLogout: _handleLogout,
               ),

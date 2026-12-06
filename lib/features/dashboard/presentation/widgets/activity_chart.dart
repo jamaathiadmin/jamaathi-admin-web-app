@@ -27,6 +27,7 @@ class _ActivityChartState extends State<ActivityChart> {
         final isMobile = constraints.maxWidth < 520;
 
         return Container(
+          clipBehavior: Clip.antiAlias,
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             color: AppColors.surface,
@@ -96,6 +97,8 @@ class _ActivityChartState extends State<ActivityChart> {
                     barTouchData: BarTouchData(
                       enabled: true,
                       touchTooltipData: BarTouchTooltipData(
+                        fitInsideHorizontally: true,
+                        fitInsideVertically: true,
                         getTooltipColor: (_) => AppColors.textPrimary,
                         getTooltipItem: (group, groupIndex, rod, rodIndex) {
                           final m = widget.monthlyStats[groupIndex].month;

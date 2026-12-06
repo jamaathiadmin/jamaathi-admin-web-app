@@ -7,12 +7,14 @@ class Sidebar extends StatelessWidget {
   final String activePage;
   final ValueChanged<String> onPageSelected;
   final VoidCallback onLogout;
+  final double width;
 
   const Sidebar({
     super.key,
     required this.activePage,
     required this.onPageSelected,
     required this.onLogout,
+    this.width = 200.0,
   });
 
   @override
@@ -21,7 +23,7 @@ class Sidebar extends StatelessWidget {
     final isReportsActive = activePage.contains('Report') || activePage == 'Reports';
 
     return Container(
-      width: 200,
+      width: width,
       color: const Color(0xFF2563EB),
       child: Column(
         children: [
@@ -151,7 +153,7 @@ class Sidebar extends StatelessWidget {
               child: Row(
                 children: [
                   Icon(
-                     Icons.mosque_outlined,
+                    Icons.mosque_outlined,
                     size: 16,
                     color: Color(0xFF2563EB),
                   ),

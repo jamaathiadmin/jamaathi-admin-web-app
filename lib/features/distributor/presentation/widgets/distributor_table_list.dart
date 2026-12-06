@@ -31,6 +31,9 @@ class _DistributorTableListState extends State<DistributorTableList> {
 
   @override
   Widget build(BuildContext context) {
+    final screenWidth = MediaQuery.of(context).size.width;
+    final isMobile = screenWidth < 550;
+
     final totalRows = widget.distributors.length;
     final totalPages = (totalRows / _rowsPerPage).ceil().clamp(1, 999);
 
@@ -47,7 +50,78 @@ class _DistributorTableListState extends State<DistributorTableList> {
     final isAllSelected = displayed.isNotEmpty &&
         displayed.every((d) => _selectedIds.contains(d.id));
 
+    final searchAndButtonsRow = Row(
+      children: [
+        Expanded(
+          child: SizedBox(
+            height: 32,
+            child: TextField(
+              onChanged: widget.onSearch,
+              style: const TextStyle(fontSize: 11),
+              decoration: InputDecoration(
+                hintText: 'Search...',
+                hintStyle: const TextStyle(color: AppColors.textMuted, fontSize: 11),
+                contentPadding: const EdgeInsets.symmetric(horizontal: 10),
+                prefixIcon: Padding(
+                  padding: const EdgeInsets.all(8),
+                  child: SvgPicture.asset(
+                    AppAssets.search,
+                    width: 14,
+                    height: 14,
+                  ),
+                ),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(6),
+                  borderSide: const BorderSide(color: AppColors.border),
+                ),
+              ),
+            ),
+          ),
+        ),
+        if (widget.onExport != null) ...[
+          const SizedBox(width: 8),
+          SizedBox(
+            height: 30,
+            child: OutlinedButton(
+              onPressed: widget.onExport,
+              style: OutlinedButton.styleFrom(
+                foregroundColor: AppColors.primary,
+                side: const BorderSide(color: AppColors.primary, width: 1.5),
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(6),
+                ),
+              ),
+              child: const Text(
+                'EXPORT',
+                style: TextStyle(
+                  fontSize: 10.5,
+                  fontWeight: FontWeight.bold,
+                  letterSpacing: 0.3,
+                ),
+              ),
+            ),
+          ),
+        ],
+        const SizedBox(width: 6),
+        SizedBox(
+          width: 32,
+          height: 32,
+          child: IconButton(
+            padding: EdgeInsets.zero,
+            icon: SvgPicture.asset(
+              AppAssets.filter,
+              width: 32,
+              height: 32,
+            ),
+            onPressed: () {},
+          ),
+        ),
+      ],
+    );
+
     return Container(
+      clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(10),
@@ -56,186 +130,160 @@ class _DistributorTableListState extends State<DistributorTableList> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Toolbar
+          // Table Toolbar
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-            child: Row(
-              children: [
-                const Text(
-                  'Distributor Table List',
-                  style: TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.textPrimary,
-                  ),
-                ),
-                const Spacer(),
-                SizedBox(
-                  width: 200,
-                  height: 36,
-                  child: TextField(
-                    onChanged: widget.onSearch,
-                    style: const TextStyle(fontSize: 13),
-                    decoration: InputDecoration(
-                      hintText: 'Search...',
-                      hintStyle: const TextStyle(color: AppColors.textMuted, fontSize: 13),
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 12),
-                      prefixIcon: Padding(
-                        padding: const EdgeInsets.all(10),
-                        child: SvgPicture.asset(AppAssets.search, width: 16, height: 16),
-                      ),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(6),
-                        borderSide: const BorderSide(color: AppColors.border),
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                SizedBox(
-                  height: 34,
-                  child: OutlinedButton(
-                    onPressed: widget.onExport,
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: AppColors.primary,
-                      side: const BorderSide(color: AppColors.primary, width: 1.5),
-                      padding: const EdgeInsets.symmetric(horizontal: 14),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
-                    ),
-                    child: const Text('EXPORT', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                SizedBox(
-                  width: 34,
-                  height: 34,
-                  child: IconButton(
-                    padding: EdgeInsets.zero,
-                    icon: SvgPicture.asset(AppAssets.filter, width: 34, height: 34),
-                    onPressed: () {},
-                  ),
-                ),
-              ],
-            ),
-          ),
-
-          // Edge-to-Edge Heading Divider (#545455)
-          const Divider(color: Color(0xFF545455), thickness: 1, height: 1),
-
-          // Dynamic DataTable
-          LayoutBuilder(
-            builder: (context, constraints) {
-              const int numColumns = 10;
-              const double horizontalMargin = 20.0;
-              const double estimatedContentWidth = 850.0;
-              final double availableWidth = constraints.maxWidth - (horizontalMargin * 2);
-              final double computedSpacing = (availableWidth - estimatedContentWidth) / (numColumns - 1);
-              final double columnSpacing = computedSpacing.clamp(14.0, 80.0);
-
-              return SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(minWidth: constraints.maxWidth),
-                  child: DataTable(
-                    showCheckboxColumn: false,
-                    horizontalMargin: horizontalMargin,
-                    columnSpacing: columnSpacing,
-                    headingRowHeight: 44,
-                    dataRowMinHeight: 48,
-                    dataRowMaxHeight: 52,
-                    headingRowColor: WidgetStateProperty.all(Colors.white),
-                    columns: [
-                      DataColumn(
-                        label: AppCheckbox(
-                          value: isAllSelected,
-                          onChanged: (val) {
-                            setState(() {
-                              if (val == true) {
-                                _selectedIds.addAll(displayed.map((d) => d.id));
-                              } else {
-                                _selectedIds.clear();
-                              }
-                            });
-                          },
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            child: isMobile
+                ? Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Distributor Table List',
+                        style: TextStyle(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.textPrimary,
                         ),
                       ),
-                      DataColumn(label: _buildHeaderCell('Distributor ID')),
-                      DataColumn(label: _buildHeaderCell('Distributor Name')),
-                      DataColumn(label: _buildHeaderCell('Contact Person')),
-                      DataColumn(label: _buildHeaderCell('Mobile No.')),
-                      DataColumn(label: _buildHeaderCell('Executives')),
-                      DataColumn(label: _buildHeaderCell('Clocks in Hand')),
-                      DataColumn(label: _buildHeaderCell('Clocks Sold')),
-                      DataColumn(label: _buildHeaderCell('Status')),
-                      DataColumn(label: _buildHeaderCell('Action', hasSort: false)),
+                      const SizedBox(height: 10),
+                      searchAndButtonsRow,
                     ],
-                    rows: displayed.map((d) {
-                      final isSel = _selectedIds.contains(d.id);
+                  )
+                : Row(
+                    children: [
+                      const Text(
+                        'Distributor Table List',
+                        style: TextStyle(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                      const Spacer(),
+                      SizedBox(
+                        width: 320,
+                        child: searchAndButtonsRow,
+                      ),
+                    ],
+                  ),
+          ),
 
-                      return DataRow(
-                        selected: isSel,
-                        onSelectChanged: (_) => widget.onSelectDistributor(d.id),
-                        cells: [
-                          DataCell(
-                            AppCheckbox(
-                              value: isSel,
+          const Divider(color: AppColors.border, thickness: 1, height: 1),
+
+          // Scrollable Table Area
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxHeight: 480),
+            child: SingleChildScrollView(
+              physics: const BouncingScrollPhysics(),
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  return SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    physics: const BouncingScrollPhysics(),
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(minWidth: constraints.maxWidth < 800 ? 800 : constraints.maxWidth),
+                      child: DataTable(
+                        showCheckboxColumn: false,
+                        horizontalMargin: 16,
+                        columnSpacing: 20,
+                        headingRowHeight: 34,
+                        dataRowMinHeight: 38,
+                        dataRowMaxHeight: 38,
+                        headingRowColor: WidgetStateProperty.all(const Color(0xFFF8FAFC)),
+                        columns: [
+                          DataColumn(
+                            label: AppCheckbox(
+                              value: isAllSelected,
                               onChanged: (val) {
                                 setState(() {
                                   if (val == true) {
-                                    _selectedIds.add(d.id);
+                                    _selectedIds.addAll(displayed.map((d) => d.id));
                                   } else {
-                                    _selectedIds.remove(d.id);
+                                    _selectedIds.clear();
                                   }
                                 });
                               },
                             ),
                           ),
-                          DataCell(
-                            InkWell(
-                              onTap: () => widget.onSelectDistributor(d.id),
-                              child: Text(
-                                d.id,
-                                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: AppColors.primary),
-                              ),
-                            ),
-                          ),
-                          DataCell(
-                            InkWell(
-                              onTap: () => widget.onSelectDistributor(d.id),
-                              child: Text(d.name, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
-                            ),
-                          ),
-                          DataCell(Text(d.contactPerson, style: const TextStyle(fontSize: 13))),
-                          DataCell(Text(d.mobile, style: const TextStyle(fontSize: 13))),
-                          DataCell(Text(d.executivesCount.toString().padLeft(2, '0'), style: const TextStyle(fontSize: 13))),
-                          DataCell(Text('${d.clocksInHand}', style: const TextStyle(fontSize: 13))),
-                          DataCell(Text('${d.clocksSold}', style: const TextStyle(fontSize: 13))),
-                          DataCell(StatusBadge(status: d.status)),
-                          DataCell(
-                            IconButton(
-                              icon: const Icon(Icons.more_horiz, color: AppColors.textSecondary),
-                              onPressed: () => widget.onSelectDistributor(d.id),
-                            ),
-                          ),
+                          DataColumn(label: _buildHeaderCell('Distributor ID')),
+                          DataColumn(label: _buildHeaderCell('Distributor Name')),
+                          DataColumn(label: _buildHeaderCell('Contact Person')),
+                          DataColumn(label: _buildHeaderCell('Mobile No.')),
+                          DataColumn(label: _buildHeaderCell('Executives')),
+                          DataColumn(label: _buildHeaderCell('Clocks in Hand')),
+                          DataColumn(label: _buildHeaderCell('Clocks Sold')),
+                          DataColumn(label: _buildHeaderCell('Status')),
+                          DataColumn(label: _buildHeaderCell('Action', hasSort: false)),
                         ],
-                      );
-                    }).toList(),
-                  ),
-                ),
-              );
-            },
+                        rows: displayed.map((d) {
+                          final isSel = _selectedIds.contains(d.id);
+
+                          return DataRow(
+                            selected: isSel,
+                            onSelectChanged: (_) => widget.onSelectDistributor(d.id),
+                            cells: [
+                              DataCell(
+                                AppCheckbox(
+                                  value: isSel,
+                                  onChanged: (val) {
+                                    setState(() {
+                                      if (val == true) {
+                                        _selectedIds.add(d.id);
+                                      } else {
+                                        _selectedIds.remove(d.id);
+                                      }
+                                    });
+                                  },
+                                ),
+                              ),
+                              DataCell(
+                                InkWell(
+                                  onTap: () => widget.onSelectDistributor(d.id),
+                                  child: Text(
+                                    d.id,
+                                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 11, color: AppColors.primary),
+                                  ),
+                                ),
+                              ),
+                              DataCell(
+                                InkWell(
+                                  onTap: () => widget.onSelectDistributor(d.id),
+                                  child: Text(d.name, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
+                                ),
+                              ),
+                              DataCell(Text(d.contactPerson, style: const TextStyle(fontSize: 11, color: AppColors.textPrimary))),
+                              DataCell(Text(d.mobile, style: const TextStyle(fontSize: 11, color: AppColors.textPrimary))),
+                              DataCell(Text(d.executivesCount.toString().padLeft(2, '0'), style: const TextStyle(fontSize: 11, color: AppColors.textPrimary))),
+                              DataCell(Text('${d.clocksInHand}', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.textPrimary))),
+                              DataCell(Text('${d.clocksSold}', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.textPrimary))),
+                              DataCell(StatusBadge(status: d.status)),
+                              DataCell(
+                                IconButton(
+                                  icon: const Icon(Icons.more_horiz, color: AppColors.textSecondary, size: 18),
+                                  onPressed: () => widget.onSelectDistributor(d.id),
+                                ),
+                              ),
+                            ],
+                          );
+                        }).toList(),
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
           ),
           const Divider(color: AppColors.border, height: 1),
 
           // Pagination Controls
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             child: Row(
               children: [
-                const Text('Show rows:', style: TextStyle(fontSize: 13, color: AppColors.textSecondary)),
+                const Text('Show rows:', style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
                 const SizedBox(width: 8),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  padding: const EdgeInsets.symmetric(horizontal: 6),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(6),
                     border: Border.all(color: AppColors.border),
@@ -243,8 +291,8 @@ class _DistributorTableListState extends State<DistributorTableList> {
                   child: DropdownButtonHideUnderline(
                     child: DropdownButton<int>(
                       value: _rowsPerPage,
-                      icon: const Icon(Icons.arrow_drop_down, size: 18),
-                      style: const TextStyle(fontSize: 13, color: AppColors.textPrimary),
+                      icon: const Icon(Icons.arrow_drop_down, size: 16),
+                      style: const TextStyle(fontSize: 11, color: AppColors.textPrimary),
                       onChanged: (val) {
                         if (val != null) {
                           setState(() {
@@ -264,7 +312,9 @@ class _DistributorTableListState extends State<DistributorTableList> {
                 ),
                 const Spacer(),
                 IconButton(
-                  icon: const Icon(Icons.chevron_left, size: 20),
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints(),
+                  icon: const Icon(Icons.chevron_left, size: 18),
                   onPressed: _currentPage > 1 ? () => setState(() => _currentPage--) : null,
                 ),
                 ...List.generate(
@@ -276,8 +326,8 @@ class _DistributorTableListState extends State<DistributorTableList> {
                     return InkWell(
                       onTap: () => setState(() => _currentPage = pageNum),
                       child: Container(
-                        margin: const EdgeInsets.symmetric(horizontal: 4),
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                        margin: const EdgeInsets.symmetric(horizontal: 3),
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                         decoration: BoxDecoration(
                           color: isSelected ? AppColors.primary : Colors.transparent,
                           borderRadius: BorderRadius.circular(4),
@@ -286,7 +336,7 @@ class _DistributorTableListState extends State<DistributorTableList> {
                         child: Text(
                           '$pageNum',
                           style: TextStyle(
-                            fontSize: 12,
+                            fontSize: 11,
                             fontWeight: FontWeight.bold,
                             color: isSelected ? Colors.white : AppColors.textPrimary,
                           ),
@@ -298,13 +348,13 @@ class _DistributorTableListState extends State<DistributorTableList> {
                 if (totalPages > 5) ...[
                   const Padding(
                     padding: EdgeInsets.symmetric(horizontal: 4),
-                    child: Text('...', style: TextStyle(color: AppColors.textSecondary)),
+                    child: Text('...', style: TextStyle(color: AppColors.textSecondary, fontSize: 11)),
                   ),
                   InkWell(
                     onTap: () => setState(() => _currentPage = totalPages),
                     child: Container(
-                      margin: const EdgeInsets.symmetric(horizontal: 4),
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                      margin: const EdgeInsets.symmetric(horizontal: 3),
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(4),
                         border: Border.all(color: AppColors.border),
@@ -312,7 +362,7 @@ class _DistributorTableListState extends State<DistributorTableList> {
                       child: Text(
                         '$totalPages',
                         style: const TextStyle(
-                          fontSize: 12,
+                          fontSize: 11,
                           fontWeight: FontWeight.bold,
                           color: AppColors.textPrimary,
                         ),
@@ -321,7 +371,9 @@ class _DistributorTableListState extends State<DistributorTableList> {
                   ),
                 ],
                 IconButton(
-                  icon: const Icon(Icons.chevron_right, size: 20),
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints(),
+                  icon: const Icon(Icons.chevron_right, size: 18),
                   onPressed: _currentPage < totalPages ? () => setState(() => _currentPage++) : null,
                 ),
               ],
@@ -332,7 +384,7 @@ class _DistributorTableListState extends State<DistributorTableList> {
     );
   }
 
-  static const TextStyle _headerStyle = TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.textSecondary);
+  static const TextStyle _headerStyle = TextStyle(fontSize: 10.5, fontWeight: FontWeight.w600, color: AppColors.textSecondary);
 
   static Widget _buildHeaderCell(String label, {bool hasSort = true}) {
     return Row(
@@ -341,7 +393,7 @@ class _DistributorTableListState extends State<DistributorTableList> {
         Text(label, style: _headerStyle),
         if (hasSort) ...[
           const SizedBox(width: 4),
-          const Icon(Icons.unfold_more, size: 14, color: Color(0xFF94A3B8)),
+          const Icon(Icons.unfold_more, size: 13, color: Color(0xFF94A3B8)),
         ],
       ],
     );
