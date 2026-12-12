@@ -155,15 +155,35 @@ class _DashboardPageState extends State<DashboardPage> {
                           return matchesQuery && matchesLoc && matchesStat;
                         }).toList();
 
-                        return RefreshIndicator(
-                          color: AppColors.primary,
-                          onRefresh: () async {
-                            context.read<DashboardBloc>().add(LoadDashboardDataEvent());
+                        final recentTableWidget = RecentAddedTable(
+                          masjids: filteredMasjids,
+                          onSelectMasjid: (m) => _openMasjidDetail(m.id),
+                          onSearch: (q) {
+                            context.read<DashboardBloc>().add(
+                                  FilterChangedEvent(search: q.trim()),
+                                );
                           },
-                          child: SingleChildScrollView(
-                            physics: const AlwaysScrollableScrollPhysics(),
-                            padding: const EdgeInsets.all(16),
-                            child: Column(
+                          onExport: () {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text('Exporting table records to CSV...'),
+                              ),
+                            );
+                          },
+                          onFilter: () {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text('Filter panel...'),
+                              ),
+                            );
+                          },
+                        );
+
+                        return LayoutBuilder(
+                          builder: (context, constraints) {
+                            final canFitSingleScreen = isDesktop && constraints.maxHeight >= 650;
+
+                            final contentColumn = Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 // Filter Toolbar
@@ -183,11 +203,11 @@ class _DashboardPageState extends State<DashboardPage> {
                                   onExecutiveIdSubmitted: _openExecutiveDetail,
                                   onAddExecutivePressed: _showAddExecutiveDialog,
                                 ),
-                                const SizedBox(height: 20),
+                                const SizedBox(height: 14),
 
                                 // KPI Metric Cards
                                 KpiCards(metrics: state.metrics),
-                                const SizedBox(height: 20),
+                                const SizedBox(height: 14),
 
                                 // Chart & Recent Activity
                                 if (isDesktop)
@@ -200,7 +220,7 @@ class _DashboardPageState extends State<DashboardPage> {
                                           monthlyStats: state.monthlyStats,
                                         ),
                                       ),
-                                      const SizedBox(width: 16),
+                                      const SizedBox(width: 14),
                                       Expanded(
                                         flex: 35,
                                         child: RecentActivityPanel(
@@ -218,7 +238,7 @@ class _DashboardPageState extends State<DashboardPage> {
                                   )
                                 else ...[
                                   ActivityChart(monthlyStats: state.monthlyStats),
-                                  const SizedBox(height: 16),
+                                  const SizedBox(height: 14),
                                   RecentActivityPanel(
                                     activityLogs: state.activityLogs,
                                     onViewAll: () {
@@ -230,36 +250,32 @@ class _DashboardPageState extends State<DashboardPage> {
                                     },
                                   ),
                                 ],
-                                const SizedBox(height: 20),
+                                const SizedBox(height: 14),
 
-                                // Data Table
-                                RecentAddedTable(
-                                  masjids: filteredMasjids,
-                                  onSelectMasjid: (m) => _openMasjidDetail(m.id),
-                                  onSearch: (q) {
-                                    context.read<DashboardBloc>().add(
-                                          FilterChangedEvent(search: q.trim()),
-                                        );
-                                  },
-                                  onExport: () {
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      const SnackBar(
-                                        content: Text('Exporting table records to CSV...'),
-                                      ),
-                                    );
-                                  },
-                                  onFilter: () {
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      const SnackBar(
-                                        content: Text('Filter panel...'),
-                                      ),
-                                    );
-                                  },
-                                ),
-                                const SizedBox(height: 32),
+                                // Data Table takes remaining space if fit, or fixed 380 height if scrolling
+                                if (canFitSingleScreen)
+                                  Expanded(child: recentTableWidget)
+                                else
+                                  SizedBox(height: 380, child: recentTableWidget),
                               ],
-                            ),
-                          ),
+                            );
+
+                            return RefreshIndicator(
+                              color: AppColors.primary,
+                              onRefresh: () async {
+                                context.read<DashboardBloc>().add(LoadDashboardDataEvent());
+                              },
+                              child: Padding(
+                                padding: const EdgeInsets.all(16),
+                                child: canFitSingleScreen
+                                    ? contentColumn
+                                    : SingleChildScrollView(
+                                        physics: const AlwaysScrollableScrollPhysics(),
+                                        child: contentColumn,
+                                      ),
+                              ),
+                            );
+                          },
                         );
                       } else if (state is DashboardErrorState) {
                         return Center(child: Text('Error: ${state.message}'));

@@ -176,8 +176,7 @@ class _MasjidTableListState extends State<MasjidTableList> {
           ),
 
           // Scrollable Table Area
-          ConstrainedBox(
-            constraints: const BoxConstraints(maxHeight: 480),
+          Expanded(
             child: SingleChildScrollView(
               physics: const BouncingScrollPhysics(),
               child: LayoutBuilder(

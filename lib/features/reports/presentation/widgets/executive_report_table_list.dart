@@ -133,9 +133,9 @@ class _ExecutiveReportTableListState extends State<ExecutiveReportTableList> {
           const Divider(color: AppColors.border, thickness: 1, height: 1),
 
           // Scrollable Table Area
-          ConstrainedBox(
-            constraints: const BoxConstraints(maxHeight: 420),
+          Expanded(
             child: SingleChildScrollView(
+              physics: const BouncingScrollPhysics(),
               child: LayoutBuilder(
                 builder: (context, constraints) {
                   return SingleChildScrollView(

@@ -14,7 +14,6 @@ import '../bloc/digital_clock_bloc.dart';
 import '../bloc/digital_clock_event.dart';
 import '../bloc/digital_clock_state.dart';
 import 'clock_detail_page.dart';
-import 'assign_device_page.dart';
 
 class ClockManagementPage extends StatefulWidget {
   final String category;
@@ -55,20 +54,18 @@ class _ClockManagementPageState extends State<ClockManagementPage> {
     }
   }
 
-  void _openClockDetail(String deviceId) {
-    context.read<DigitalClockBloc>().add(SelectClockDetailEvent(deviceId));
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (context) => ClockDetailPage(
-          activePage: isHome ? 'Home Clock Management' : 'Masjid Clock Management',
-        ),
-      ),
+  void _openAssignDevicePage() {
+    AppNavigation.navigateTo(
+      context,
+      isHome ? 'Assign Home Device' : 'Assign Masjid Device',
+      currentPage: _activePage,
     );
   }
 
-  void _openAssignDevicePage() {
+  void _openClockDetailPage(String deviceId) {
+    context.read<DigitalClockBloc>().add(SelectClockDetailEvent(deviceId));
     Navigator.of(context).push(
-      MaterialPageRoute(builder: (context) => AssignDevicePage(category: widget.category)),
+      MaterialPageRoute(builder: (context) => const ClockDetailPage()),
     );
   }
 
@@ -136,24 +133,8 @@ class _ClockManagementPageState extends State<ClockManagementPage> {
                         final isAllSelected = filtered.isNotEmpty &&
                             filtered.every((c) => _selectedIds.contains(c.deviceId));
 
-                        return SingleChildScrollView(
-                          padding: const EdgeInsets.all(16),
-                          child: Align(
-                            alignment: Alignment.topCenter,
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-
-                        // Filter Bar
-                        _buildFilterBar(state),
-                        const SizedBox(height: 14),
-
-                        // KPI Cards Grid
-                        _buildKpiCards(),
-                        const SizedBox(height: 14),
-
-                        // Table List Container
-                        Container(
+                        final tableWidget = Container(
+                          clipBehavior: Clip.antiAlias,
                           decoration: BoxDecoration(
                             color: AppColors.surface,
                             borderRadius: BorderRadius.circular(10),
@@ -169,7 +150,7 @@ class _ClockManagementPageState extends State<ClockManagementPage> {
                                   children: [
                                     Text(
                                       isHome ? 'Home Clock Assigned List' : 'Masjid Clock Assigned List',
-                                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+                                      style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
                                     ),
                                     const Spacer(),
                                     SizedBox(
@@ -179,11 +160,11 @@ class _ClockManagementPageState extends State<ClockManagementPage> {
                                         onChanged: (q) {
                                           context.read<DigitalClockBloc>().add(FilterDigitalClocksEvent(search: q.trim()));
                                         },
-                                        style: const TextStyle(fontSize: 12),
+                                        style: const TextStyle(fontSize: 11),
                                         decoration: InputDecoration(
                                           hintText: 'Search...',
-                                          hintStyle: const TextStyle(color: AppColors.textMuted, fontSize: 12),
-                                          contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                                          hintStyle: const TextStyle(color: AppColors.textMuted, fontSize: 11),
+                                          contentPadding: const EdgeInsets.symmetric(horizontal: 10),
                                           prefixIcon: Padding(
                                             padding: const EdgeInsets.all(8),
                                             child: SvgPicture.asset(AppAssets.search, width: 14, height: 14),
@@ -195,21 +176,21 @@ class _ClockManagementPageState extends State<ClockManagementPage> {
                                         ),
                                       ),
                                     ),
-                                    const SizedBox(width: 10),
+                                    const SizedBox(width: 8),
                                     SizedBox(
-                                      height: 32,
+                                      height: 30,
                                       child: OutlinedButton(
                                         onPressed: () {},
                                         style: OutlinedButton.styleFrom(
                                           foregroundColor: AppColors.primary,
-                                          side: const BorderSide(color: AppColors.primary, width: 1.2),
+                                          side: const BorderSide(color: AppColors.primary, width: 1.5),
                                           padding: const EdgeInsets.symmetric(horizontal: 12),
                                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
                                         ),
-                                        child: const Text('EXPORT', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
+                                        child: const Text('EXPORT', style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.bold)),
                                       ),
                                     ),
-                                    const SizedBox(width: 8),
+                                    const SizedBox(width: 6),
                                     SizedBox(
                                       width: 32,
                                       height: 32,
@@ -223,134 +204,131 @@ class _ClockManagementPageState extends State<ClockManagementPage> {
                                 ),
                               ),
 
-                              // Heading Divider (#545455)
-                              const Divider(color: Color(0xFF545455), thickness: 1, height: 1),
+                              const Divider(color: AppColors.border, thickness: 1, height: 1),
 
-                              // Dynamic DataTable
-                              LayoutBuilder(
-                                builder: (context, constraints) {
-                                  const int numColumns = 10;
-                                  const double horizontalMargin = 16.0;
-                                  const double estimatedContentWidth = 850.0;
-                                  final double availableWidth = constraints.maxWidth - (horizontalMargin * 2);
-                                  final double computedSpacing = (availableWidth - estimatedContentWidth) / (numColumns - 1);
-                                  final double columnSpacing = computedSpacing.clamp(14.0, 80.0);
-
-                                  return SingleChildScrollView(
-                                    scrollDirection: Axis.horizontal,
-                                    child: ConstrainedBox(
-                                      constraints: BoxConstraints(minWidth: constraints.maxWidth),
-                                      child: DataTable(
-                                        showCheckboxColumn: false,
-                                        horizontalMargin: horizontalMargin,
-                                        columnSpacing: columnSpacing,
-                                        headingRowHeight: 40,
-                                        dataRowMinHeight: 44,
-                                        dataRowMaxHeight: 48,
-                                        headingRowColor: WidgetStateProperty.all(Colors.white),
-                                        columns: [
-                                          DataColumn(
-                                            label: AppCheckbox(
-                                              value: isAllSelected,
-                                              onChanged: (val) {
-                                                setState(() {
-                                                  if (val == true) {
-                                                    _selectedIds.addAll(filtered.map((c) => c.deviceId));
-                                                  } else {
-                                                    _selectedIds.clear();
-                                                  }
-                                                });
-                                              },
-                                            ),
-                                          ),
-                                          DataColumn(label: _buildHeaderCell('Device ID')),
-                                          DataColumn(label: _buildHeaderCell(isHome ? 'Home ID' : 'Masjid ID')),
-                                          DataColumn(label: _buildHeaderCell(isHome ? 'Assigned Home' : 'Assigned Masjid')),
-                                          DataColumn(label: _buildHeaderCell('Location')),
-                                          DataColumn(label: _buildHeaderCell('Distributor')),
-                                          DataColumn(label: _buildHeaderCell('Executive')),
-                                          DataColumn(label: _buildHeaderCell('Connection')),
-                                          DataColumn(label: _buildHeaderCell('Status')),
-                                          DataColumn(label: _buildHeaderCell('Action', hasSort: false)),
-                                        ],
-                                        rows: filtered.map((c) {
-                                          final isSel = _selectedIds.contains(c.deviceId);
-                                          final isOnline = c.connection == 'Online';
-
-                                          return DataRow(
-                                            selected: isSel,
-                                            cells: [
-                                              DataCell(
-                                                AppCheckbox(
-                                                  value: isSel,
+                              // Table Scroll Area
+                              Expanded(
+                                child: SingleChildScrollView(
+                                  physics: const BouncingScrollPhysics(),
+                                  child: LayoutBuilder(
+                                    builder: (context, constraints) {
+                                      return SingleChildScrollView(
+                                        scrollDirection: Axis.horizontal,
+                                        physics: const BouncingScrollPhysics(),
+                                        child: ConstrainedBox(
+                                          constraints: BoxConstraints(minWidth: constraints.maxWidth < 850 ? 850 : constraints.maxWidth),
+                                          child: DataTable(
+                                            showCheckboxColumn: false,
+                                            horizontalMargin: 16,
+                                            columnSpacing: 20,
+                                            headingRowHeight: 34,
+                                            dataRowMinHeight: 38,
+                                            dataRowMaxHeight: 38,
+                                            headingRowColor: WidgetStateProperty.all(const Color(0xFFF8FAFC)),
+                                            columns: [
+                                              DataColumn(
+                                                label: AppCheckbox(
+                                                  value: isAllSelected,
                                                   onChanged: (val) {
                                                     setState(() {
                                                       if (val == true) {
-                                                        _selectedIds.add(c.deviceId);
+                                                        _selectedIds.addAll(filtered.map((c) => c.deviceId));
                                                       } else {
-                                                        _selectedIds.remove(c.deviceId);
+                                                        _selectedIds.clear();
                                                       }
                                                     });
                                                   },
                                                 ),
                                               ),
-                                              DataCell(
-                                                InkWell(
-                                                  onTap: () => _openClockDetail(c.deviceId),
-                                                  child: Text(
-                                                    c.deviceId,
-                                                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: AppColors.primary),
-                                                  ),
-                                                ),
-                                              ),
-                                              DataCell(Text(c.masjidId ?? '-', style: const TextStyle(fontSize: 12))),
-                                              DataCell(Text(c.masjidName ?? '-', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600))),
-                                              DataCell(Text(c.location ?? '-', style: const TextStyle(fontSize: 12, color: AppColors.textSecondary))),
-                                              DataCell(Text(c.distributor ?? '-', style: const TextStyle(fontSize: 12))),
-                                              DataCell(Text(c.executive ?? '-', style: const TextStyle(fontSize: 12))),
-                                              DataCell(
-                                                Text(
-                                                  c.connection ?? '-',
-                                                  style: TextStyle(
-                                                    fontSize: 12,
-                                                    fontWeight: FontWeight.bold,
-                                                    color: isOnline ? AppColors.success : AppColors.error,
-                                                  ),
-                                                ),
-                                              ),
-                                              DataCell(StatusBadge(status: c.status)),
-                                              DataCell(
-                                                IconButton(
-                                                  icon: const Icon(Icons.more_horiz, color: AppColors.textSecondary),
-                                                  onPressed: () => _openClockDetail(c.deviceId),
-                                                ),
-                                              ),
+                                              DataColumn(label: _buildHeaderCell('Device ID')),
+                                              DataColumn(label: _buildHeaderCell(isHome ? 'Home ID' : 'Masjid ID')),
+                                              DataColumn(label: _buildHeaderCell(isHome ? 'Assigned Home' : 'Assigned Masjid')),
+                                              DataColumn(label: _buildHeaderCell('Location')),
+                                              DataColumn(label: _buildHeaderCell('Distributor')),
+                                              DataColumn(label: _buildHeaderCell('Executive')),
+                                              DataColumn(label: _buildHeaderCell('Connection')),
+                                              DataColumn(label: _buildHeaderCell('Status')),
+                                              DataColumn(label: _buildHeaderCell('Action', hasSort: false)),
                                             ],
-                                          );
-                                        }).toList(),
-                                      ),
-                                    ),
-                                  );
-                                },
+                                            rows: filtered.map((c) {
+                                              final isSel = _selectedIds.contains(c.deviceId);
+                                              final deviceIdText = isHome ? c.deviceId.replaceAll('MC', 'HM') : c.deviceId;
+                                              final masjidIdText = isHome ? (c.masjidId ?? '').replaceAll('M0', 'HO0') : (c.masjidId ?? 'M000124');
+                                              final masjidNameText = isHome ? 'Home Clock #${c.deviceId.split('-').last}' : (c.masjidName ?? 'Masjid Noor');
+
+                                              return DataRow(
+                                                selected: isSel,
+                                                onSelectChanged: (_) => _openClockDetailPage(c.deviceId),
+                                                cells: [
+                                                  DataCell(
+                                                    AppCheckbox(
+                                                      value: isSel,
+                                                      onChanged: (val) {
+                                                        setState(() {
+                                                          if (val == true) {
+                                                            _selectedIds.add(c.deviceId);
+                                                          } else {
+                                                            _selectedIds.remove(c.deviceId);
+                                                          }
+                                                        });
+                                                      },
+                                                    ),
+                                                  ),
+                                                  DataCell(
+                                                    InkWell(
+                                                      onTap: () => _openClockDetailPage(c.deviceId),
+                                                      child: Text(
+                                                        deviceIdText,
+                                                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 11, color: AppColors.primary),
+                                                      ),
+                                                    ),
+                                                  ),
+                                                  DataCell(Text(masjidIdText, style: const TextStyle(fontSize: 11, color: AppColors.textPrimary))),
+                                                  DataCell(
+                                                    InkWell(
+                                                      onTap: () => _openClockDetailPage(c.deviceId),
+                                                      child: Text(masjidNameText, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
+                                                    ),
+                                                  ),
+                                                  DataCell(Text(c.location ?? 'Anna Nagar, Chennai', style: const TextStyle(fontSize: 11, color: AppColors.textSecondary))),
+                                                  DataCell(Text(c.distributor ?? 'ABC Digital', style: const TextStyle(fontSize: 11, color: AppColors.textPrimary))),
+                                                  DataCell(Text(c.executive ?? 'Abdul Rahman', style: const TextStyle(fontSize: 11, color: AppColors.textSecondary))),
+                                                  DataCell(_buildConnectionBadge(c.connection ?? 'Online')),
+                                                  DataCell(StatusBadge(status: c.status)),
+                                                  DataCell(
+                                                    IconButton(
+                                                      icon: const Icon(Icons.more_horiz, color: AppColors.textSecondary, size: 18),
+                                                      onPressed: () => _openClockDetailPage(c.deviceId),
+                                                    ),
+                                                  ),
+                                                ],
+                                              );
+                                            }).toList(),
+                                          ),
+                                        ),
+                                      );
+                                    },
+                                  ),
+                                ),
                               ),
                               const Divider(color: AppColors.border, height: 1),
 
                               // Pagination Bar
                               Padding(
-                                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                                 child: Row(
                                   children: [
-                                    const Text('Show rows:', style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                                    const Text('Show rows:', style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
                                     const SizedBox(width: 8),
                                     Container(
-                                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                      padding: const EdgeInsets.symmetric(horizontal: 6),
                                       decoration: BoxDecoration(borderRadius: BorderRadius.circular(6), border: Border.all(color: AppColors.border)),
-                                      child: const Text('10 items', style: TextStyle(fontSize: 12)),
+                                      child: const Text('10 items', style: TextStyle(fontSize: 11)),
                                     ),
                                     const Spacer(),
-                                    IconButton(icon: const Icon(Icons.chevron_left, size: 18), onPressed: () {}),
+                                    IconButton(padding: EdgeInsets.zero, constraints: const BoxConstraints(), icon: const Icon(Icons.chevron_left, size: 18), onPressed: () {}),
                                     ...[1, 2, 3].map((p) => Container(
-                                      margin: const EdgeInsets.symmetric(horizontal: 2),
+                                      margin: const EdgeInsets.symmetric(horizontal: 3),
                                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                                       decoration: BoxDecoration(
                                         color: p == 1 ? AppColors.primary : Colors.transparent,
@@ -358,32 +336,67 @@ class _ClockManagementPageState extends State<ClockManagementPage> {
                                       ),
                                       child: Text('$p', style: TextStyle(color: p == 1 ? Colors.white : AppColors.textPrimary, fontSize: 11, fontWeight: FontWeight.bold)),
                                     )),
-                                    const Text(' ... 50 '),
-                                    IconButton(icon: const Icon(Icons.chevron_right, size: 18), onPressed: () {}),
+                                    const Text(' ... 50 ', style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+                                    IconButton(padding: EdgeInsets.zero, constraints: const BoxConstraints(), icon: const Icon(Icons.chevron_right, size: 18), onPressed: () {}),
                                   ],
                                 ),
                               ),
                             ],
                           ),
-                        ),
-                        const SizedBox(height: 20),
-                      ],
-                    ),
+                        );
+
+                        return RefreshIndicator(
+                          color: AppColors.primary,
+                          onRefresh: () async {
+                            context.read<DigitalClockBloc>().add(LoadDigitalClockDataEvent());
+                          },
+                          child: Padding(
+                            padding: const EdgeInsets.all(16),
+                            child: isDesktop
+                                ? Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      _buildFilterBar(state),
+                                      const SizedBox(height: 16),
+                                      _buildKpiCards(),
+                                      const SizedBox(height: 16),
+                                      Expanded(
+                                        child: tableWidget,
+                                      ),
+                                    ],
+                                  )
+                                : SingleChildScrollView(
+                                    physics: const AlwaysScrollableScrollPhysics(),
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        _buildFilterBar(state),
+                                        const SizedBox(height: 16),
+                                        _buildKpiCards(),
+                                        const SizedBox(height: 16),
+                                        SizedBox(
+                                          height: 480,
+                                          child: tableWidget,
+                                        ),
+                                        const SizedBox(height: 24),
+                                      ],
+                                    ),
+                                  ),
+                          ),
+                        );
+                      } else if (state is DigitalClockErrorState) {
+                        return Center(child: Text('Error: ${state.message}'));
+                      }
+                      return const SizedBox.shrink();
+                    },
                   ),
-                );
-                } else if (state is DigitalClockErrorState) {
-                  return Center(child: Text('Error: ${state.message}'));
-                }
-                return const SizedBox.shrink();
-              },
+                ),
+              ],
             ),
           ),
         ],
       ),
-    ),
-  ],
-),
-);
+    );
   }
 
   Widget _buildFilterBar(DigitalClockLoadedState state) {
@@ -393,52 +406,54 @@ class _ClockManagementPageState extends State<ClockManagementPage> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Wrap(
-          spacing: 8,
-          runSpacing: 6,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            Container(
-              height: 32,
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-              decoration: BoxDecoration(
-                color: AppColors.surface,
-                borderRadius: BorderRadius.circular(6),
-                border: Border.all(color: AppColors.border),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  SvgPicture.asset(AppAssets.calendar, width: 13, height: 13),
-                  const SizedBox(width: 6),
-                  const Text('Dec 24 - Dec 31', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w500, color: AppColors.textPrimary)),
-                ],
-              ),
-            ),
-            _buildDropdownChip(locations, state.selectedLocation, (v) {
-              context.read<DigitalClockBloc>().add(FilterDigitalClocksEvent(location: v));
-            }),
-            _buildDropdownChip(statuses, state.selectedStatus, (v) {
-              context.read<DigitalClockBloc>().add(FilterDigitalClocksEvent(status: v));
-            }),
-          ],
-        ),
-        Row(
-          children: [
-            SizedBox(
-              height: 32,
-              child: ElevatedButton(
-                onPressed: _openAssignDevicePage,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+        Expanded(
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            physics: const BouncingScrollPhysics(),
+            child: Row(
+              children: [
+                Container(
+                  height: 34,
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  decoration: BoxDecoration(
+                    color: AppColors.surface,
+                    borderRadius: BorderRadius.circular(6),
+                    border: Border.all(color: AppColors.border),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      SvgPicture.asset(AppAssets.calendar, width: 14, height: 14),
+                      const SizedBox(width: 6),
+                      const Text('Dec 24 - Dec 31', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: AppColors.textPrimary)),
+                    ],
+                  ),
                 ),
-                child: const Text('+ ASSIGN CLOCK', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
-              ),
+                const SizedBox(width: 8),
+                _buildDropdownChip(locations, state.selectedLocation, (v) {
+                  context.read<DigitalClockBloc>().add(FilterDigitalClocksEvent(location: v));
+                }),
+                const SizedBox(width: 8),
+                _buildDropdownChip(statuses, state.selectedStatus, (v) {
+                  context.read<DigitalClockBloc>().add(FilterDigitalClocksEvent(status: v));
+                }),
+              ],
             ),
-          ],
+          ),
+        ),
+        const SizedBox(width: 10),
+        SizedBox(
+          height: 34,
+          child: ElevatedButton(
+            onPressed: _openAssignDevicePage,
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.primary,
+              foregroundColor: Colors.white,
+              padding: const EdgeInsets.symmetric(horizontal: 14),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+            ),
+            child: const Text('+ ASSIGN CLOCK', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
+          ),
         ),
       ],
     );
@@ -446,8 +461,8 @@ class _ClockManagementPageState extends State<ClockManagementPage> {
 
   Widget _buildDropdownChip(List<String> items, String selected, ValueChanged<String> onChanged) {
     return Container(
-      height: 32,
-      padding: const EdgeInsets.symmetric(horizontal: 8),
+      height: 34,
+      padding: const EdgeInsets.symmetric(horizontal: 10),
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(6),
@@ -458,9 +473,9 @@ class _ClockManagementPageState extends State<ClockManagementPage> {
           value: items.contains(selected) ? selected : items.first,
           icon: Padding(
             padding: const EdgeInsets.only(left: 4),
-            child: SvgPicture.asset(AppAssets.chevronDown, width: 10, height: 10),
+            child: SvgPicture.asset(AppAssets.chevronDown, width: 12, height: 12),
           ),
-          style: const TextStyle(fontSize: 11, color: AppColors.textPrimary, fontWeight: FontWeight.w500),
+          style: const TextStyle(fontSize: 12, color: AppColors.textPrimary, fontWeight: FontWeight.w500),
           onChanged: (v) {
             if (v != null) onChanged(v);
           },
@@ -483,8 +498,8 @@ class _ClockManagementPageState extends State<ClockManagementPage> {
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 4),
           child: Container(
-            height: 76,
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+            height: 68,
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             decoration: BoxDecoration(
               color: AppColors.surface,
               borderRadius: BorderRadius.circular(10),
@@ -496,7 +511,7 @@ class _ClockManagementPageState extends State<ClockManagementPage> {
                   width: 36,
                   height: 36,
                   decoration: BoxDecoration(
-                    color: AppColors.primaryLight,
+                    color: const Color(0xFFEFF6FF),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: UnconstrainedBox(
@@ -508,30 +523,25 @@ class _ClockManagementPageState extends State<ClockManagementPage> {
                     ),
                   ),
                 ),
-                const SizedBox(width: 10),
+                const SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Text(item.title, style: const TextStyle(fontSize: 11, color: AppColors.textSecondary, fontWeight: FontWeight.w500)),
-                      const SizedBox(height: 2),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(item.value, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
-                            decoration: BoxDecoration(
-                              color: item.isPositive ? AppColors.successLight : AppColors.errorLight,
-                              borderRadius: BorderRadius.circular(4),
-                            ),
-                            child: Text(item.change, style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: item.isPositive ? AppColors.success : AppColors.error)),
-                          ),
-                        ],
-                      ),
+                      Text(item.title, style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary, fontWeight: FontWeight.w500), maxLines: 1, overflow: TextOverflow.ellipsis),
+                      const SizedBox(height: 1),
+                      Text(item.value, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
                     ],
                   ),
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  decoration: BoxDecoration(
+                    color: item.isPositive ? AppColors.successBg : AppColors.errorBg,
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                  child: Text(item.change, style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.bold, color: item.isPositive ? AppColors.successText : AppColors.errorText)),
                 ),
               ],
             ),
@@ -541,7 +551,7 @@ class _ClockManagementPageState extends State<ClockManagementPage> {
     );
   }
 
-  static const TextStyle _headerStyle = TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.textSecondary);
+  static const TextStyle _headerStyle = TextStyle(fontSize: 10.5, fontWeight: FontWeight.w600, color: AppColors.textSecondary);
 
   static Widget _buildHeaderCell(String label, {bool hasSort = true}) {
     return Row(
@@ -554,6 +564,15 @@ class _ClockManagementPageState extends State<ClockManagementPage> {
         ],
       ],
     );
+  }
+
+  Widget _buildConnectionBadge(String status) {
+    if (status == 'Online') {
+      return const Text('Online', style: TextStyle(color: AppColors.successText, fontSize: 11, fontWeight: FontWeight.w600));
+    } else if (status == 'Offline') {
+      return const Text('Offline', style: TextStyle(color: AppColors.errorText, fontSize: 11, fontWeight: FontWeight.w600));
+    }
+    return const Text('-', style: TextStyle(color: AppColors.textMuted, fontSize: 11, fontWeight: FontWeight.bold));
   }
 }
 

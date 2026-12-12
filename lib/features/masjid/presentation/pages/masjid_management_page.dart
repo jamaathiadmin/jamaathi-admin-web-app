@@ -116,35 +116,53 @@ class _MasjidManagementPageState extends State<MasjidManagementPage> {
                           return matchesSearch;
                         }).toList();
 
-                        return SingleChildScrollView(
-                          padding: const EdgeInsets.all(16),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              // Filter Toolbar (Screenshot 2)
-                              _buildFilterBar(state),
-                              const SizedBox(height: 20),
+                        final masjidTableWidget = MasjidTableList(
+                          masjids: filtered,
+                          onSelectMasjid: _openMasjidDetail,
+                          onSearch: (q) {
+                            context.read<MasjidBloc>().add(FilterMasjidsEvent(search: q.trim()));
+                          },
+                          onExport: () {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(content: Text('Exporting Masjid list CSV...')),
+                            );
+                          },
+                        );
 
-                              // KPI Stat Cards
-                              const MasjidKpiCards(),
-                              const SizedBox(height: 20),
+                        return LayoutBuilder(
+                          builder: (context, constraints) {
+                            final canFitSingleScreen = isDesktop && constraints.maxHeight >= 500;
 
-                              // Table List
-                              MasjidTableList(
-                                masjids: filtered,
-                                onSelectMasjid: _openMasjidDetail,
-                                onSearch: (q) {
-                                  context.read<MasjidBloc>().add(FilterMasjidsEvent(search: q.trim()));
-                                },
-                                onExport: () {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(content: Text('Exporting Masjid list CSV...')),
-                                  );
-                                },
+                            final contentColumn = Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                _buildFilterBar(state),
+                                const SizedBox(height: 14),
+                                const MasjidKpiCards(),
+                                const SizedBox(height: 14),
+                                if (canFitSingleScreen)
+                                  Expanded(child: masjidTableWidget)
+                                else
+                                  SizedBox(height: 480, child: masjidTableWidget),
+                              ],
+                            );
+
+                            return RefreshIndicator(
+                              color: AppColors.primary,
+                              onRefresh: () async {
+                                context.read<MasjidBloc>().add(LoadMasjidListEvent());
+                              },
+                              child: Padding(
+                                padding: const EdgeInsets.all(16),
+                                child: canFitSingleScreen
+                                    ? contentColumn
+                                    : SingleChildScrollView(
+                                        physics: const AlwaysScrollableScrollPhysics(),
+                                        child: contentColumn,
+                                      ),
                               ),
-                              const SizedBox(height: 32),
-                            ],
-                          ),
+                            );
+                          },
                         );
                       } else if (state is MasjidErrorState) {
                         return Center(child: Text('Error: ${state.message}'));
@@ -168,35 +186,35 @@ class _MasjidManagementPageState extends State<MasjidManagementPage> {
     final areas = ['All Area', 'Anna Nagar', 'Royapettah', 'T Nagar', 'Adyar'];
     final statuses = ['All Status', 'Active', 'Inactive'];
 
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Wrap(
-          spacing: 10,
-          runSpacing: 8,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            // Date Range
-            _buildFilterChip('Dec 24 - Dec 31', iconAsset: AppAssets.calendar),
-            // Dropdowns
-            _buildDropdownChip(countries, state.selectedCountry, (v) {
-              context.read<MasjidBloc>().add(FilterMasjidsEvent(country: v));
-            }),
-            _buildDropdownChip(states, state.selectedState, (v) {
-              context.read<MasjidBloc>().add(FilterMasjidsEvent(state: v));
-            }),
-            _buildDropdownChip(districts, state.selectedDistrict, (v) {
-              context.read<MasjidBloc>().add(FilterMasjidsEvent(district: v));
-            }),
-            _buildDropdownChip(areas, state.selectedArea, (v) {
-              context.read<MasjidBloc>().add(FilterMasjidsEvent(area: v));
-            }),
-            _buildDropdownChip(statuses, state.selectedStatus, (v) {
-              context.read<MasjidBloc>().add(FilterMasjidsEvent(status: v));
-            }),
-          ],
-        ),
-      ],
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      physics: const BouncingScrollPhysics(),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _buildFilterChip('Dec 24 - Dec 31', iconAsset: AppAssets.calendar),
+          const SizedBox(width: 8),
+          _buildDropdownChip(countries, state.selectedCountry, (v) {
+            context.read<MasjidBloc>().add(FilterMasjidsEvent(country: v));
+          }),
+          const SizedBox(width: 8),
+          _buildDropdownChip(states, state.selectedState, (v) {
+            context.read<MasjidBloc>().add(FilterMasjidsEvent(state: v));
+          }),
+          const SizedBox(width: 8),
+          _buildDropdownChip(districts, state.selectedDistrict, (v) {
+            context.read<MasjidBloc>().add(FilterMasjidsEvent(district: v));
+          }),
+          const SizedBox(width: 8),
+          _buildDropdownChip(areas, state.selectedArea, (v) {
+            context.read<MasjidBloc>().add(FilterMasjidsEvent(area: v));
+          }),
+          const SizedBox(width: 8),
+          _buildDropdownChip(statuses, state.selectedStatus, (v) {
+            context.read<MasjidBloc>().add(FilterMasjidsEvent(status: v));
+          }),
+        ],
+      ),
     );
   }
 

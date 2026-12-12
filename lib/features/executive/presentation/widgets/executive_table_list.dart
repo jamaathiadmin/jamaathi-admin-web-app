@@ -176,8 +176,7 @@ class _ExecutiveTableListState extends State<ExecutiveTableList> {
           ),
 
           // Scrollable Table Area
-          ConstrainedBox(
-            constraints: const BoxConstraints(maxHeight: 480),
+          Expanded(
             child: SingleChildScrollView(
               physics: const BouncingScrollPhysics(),
               child: LayoutBuilder(

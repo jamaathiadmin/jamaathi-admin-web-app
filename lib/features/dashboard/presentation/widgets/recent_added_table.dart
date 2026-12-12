@@ -182,8 +182,7 @@ class _RecentAddedTableState extends State<RecentAddedTable> {
           ),
 
           // Scrollable Table Area
-          ConstrainedBox(
-            constraints: const BoxConstraints(maxHeight: 380),
+          Expanded(
             child: SingleChildScrollView(
               physics: const BouncingScrollPhysics(),
               child: LayoutBuilder(

@@ -112,35 +112,53 @@ class _ExecutiveManagementPageState extends State<ExecutiveManagementPage> {
                           return matchesSearch;
                         }).toList();
 
-                        return SingleChildScrollView(
-                          padding: const EdgeInsets.all(16),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              // Filter Bar
-                              _buildFilterBar(state),
-                              const SizedBox(height: 20),
+                        final executiveTableWidget = ExecutiveTableList(
+                          executives: filtered,
+                          onSelectExecutive: _openExecutiveDetail,
+                          onSearch: (q) {
+                            context.read<ExecutiveBloc>().add(FilterExecutivesEvent(search: q.trim()));
+                          },
+                          onExport: () {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(content: Text('Exporting Executive list CSV...')),
+                            );
+                          },
+                        );
 
-                              // KPI Stat Cards
-                              const ExecutiveKpiCards(),
-                              const SizedBox(height: 20),
+                        return LayoutBuilder(
+                          builder: (context, constraints) {
+                            final canFitSingleScreen = isDesktop && constraints.maxHeight >= 500;
 
-                              // Table List
-                              ExecutiveTableList(
-                                executives: filtered,
-                                onSelectExecutive: _openExecutiveDetail,
-                                onSearch: (q) {
-                                  context.read<ExecutiveBloc>().add(FilterExecutivesEvent(search: q.trim()));
-                                },
-                                onExport: () {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(content: Text('Exporting Executive list CSV...')),
-                                  );
-                                },
+                            final contentColumn = Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                _buildFilterBar(state),
+                                const SizedBox(height: 14),
+                                const ExecutiveKpiCards(),
+                                const SizedBox(height: 14),
+                                if (canFitSingleScreen)
+                                  Expanded(child: executiveTableWidget)
+                                else
+                                  SizedBox(height: 480, child: executiveTableWidget),
+                              ],
+                            );
+
+                            return RefreshIndicator(
+                              color: AppColors.primary,
+                              onRefresh: () async {
+                                context.read<ExecutiveBloc>().add(LoadExecutiveListEvent());
+                              },
+                              child: Padding(
+                                padding: const EdgeInsets.all(16),
+                                child: canFitSingleScreen
+                                    ? contentColumn
+                                    : SingleChildScrollView(
+                                        physics: const AlwaysScrollableScrollPhysics(),
+                                        child: contentColumn,
+                                      ),
                               ),
-                              const SizedBox(height: 32),
-                            ],
-                          ),
+                            );
+                          },
                         );
                       } else if (state is ExecutiveErrorState) {
                         return Center(child: Text('Error: ${state.message}'));
@@ -167,35 +185,40 @@ class _ExecutiveManagementPageState extends State<ExecutiveManagementPage> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Wrap(
-          spacing: 10,
-          runSpacing: 8,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            _buildFilterChip('Dec 24 - Dec 31', iconAsset: AppAssets.calendar),
-            _buildDropdownChip(countries, state.selectedCountry, (v) {
-              context.read<ExecutiveBloc>().add(FilterExecutivesEvent(country: v));
-            }),
-            _buildDropdownChip(states, state.selectedState, (v) {
-              context.read<ExecutiveBloc>().add(FilterExecutivesEvent(state: v));
-            }),
-            _buildDropdownChip(districts, state.selectedDistrict, (v) {
-              context.read<ExecutiveBloc>().add(FilterExecutivesEvent(district: v));
-            }),
-            _buildDropdownChip(areas, state.selectedArea, (v) {
-              context.read<ExecutiveBloc>().add(FilterExecutivesEvent(area: v));
-            }),
-            _buildDropdownChip(statuses, state.selectedStatus, (v) {
-              context.read<ExecutiveBloc>().add(FilterExecutivesEvent(status: v));
-            }),
-          ],
-        ),
-        Row(
-          children: [
-            ExecutiveIdEntryField(
-              onSubmitted: (execId) => _openExecutiveDetail(execId),
+        Expanded(
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            physics: const BouncingScrollPhysics(),
+            child: Row(
+              children: [
+                _buildFilterChip('Dec 24 - Dec 31', iconAsset: AppAssets.calendar),
+                const SizedBox(width: 8),
+                _buildDropdownChip(countries, state.selectedCountry, (v) {
+                  context.read<ExecutiveBloc>().add(FilterExecutivesEvent(country: v));
+                }),
+                const SizedBox(width: 8),
+                _buildDropdownChip(states, state.selectedState, (v) {
+                  context.read<ExecutiveBloc>().add(FilterExecutivesEvent(state: v));
+                }),
+                const SizedBox(width: 8),
+                _buildDropdownChip(districts, state.selectedDistrict, (v) {
+                  context.read<ExecutiveBloc>().add(FilterExecutivesEvent(district: v));
+                }),
+                const SizedBox(width: 8),
+                _buildDropdownChip(areas, state.selectedArea, (v) {
+                  context.read<ExecutiveBloc>().add(FilterExecutivesEvent(area: v));
+                }),
+                const SizedBox(width: 8),
+                _buildDropdownChip(statuses, state.selectedStatus, (v) {
+                  context.read<ExecutiveBloc>().add(FilterExecutivesEvent(status: v));
+                }),
+              ],
             ),
-          ],
+          ),
+        ),
+        const SizedBox(width: 10),
+        ExecutiveIdEntryField(
+          onSubmitted: (execId) => _openExecutiveDetail(execId),
         ),
       ],
     );

@@ -21,11 +21,11 @@ class AppLogo extends StatelessWidget {
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(22),
-          boxShadow: [
+          boxShadow: const [
             BoxShadow(
-              color: Colors.black.withOpacity(0.06),
+              color: Color.fromRGBO(0, 0, 0, 0.06),
               blurRadius: 8,
-              offset: const Offset(0, 2),
+              offset: Offset(0, 2),
             ),
           ],
         ),
@@ -49,17 +49,19 @@ class AppLogo extends StatelessWidget {
   }
 
   Widget _buildLogoContent() {
+    final fontSize = (height * 0.6).clamp(16.0, 36.0);
+
     return Row(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         RichText(
-          text: const TextSpan(
+          text: TextSpan(
             children: [
               TextSpan(
                 text: 'JAMAATH',
                 style: TextStyle(
-                  fontSize: 18,
+                  fontSize: fontSize,
                   fontWeight: FontWeight.w900,
                   color: AppColors.primary,
                   letterSpacing: 0.8,
@@ -69,7 +71,7 @@ class AppLogo extends StatelessWidget {
               TextSpan(
                 text: 'i',
                 style: TextStyle(
-                  fontSize: 18,
+                  fontSize: fontSize,
                   fontWeight: FontWeight.w900,
                   color: AppColors.accentCyan,
                   fontFamily: 'PlusJakartaSans',

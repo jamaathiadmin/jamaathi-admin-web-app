@@ -171,8 +171,8 @@ class _DistributorTableListState extends State<DistributorTableList> {
           const Divider(color: AppColors.border, thickness: 1, height: 1),
 
           // Scrollable Table Area
-          ConstrainedBox(
-            constraints: const BoxConstraints(maxHeight: 480),
+          // Scrollable Table Area
+          Expanded(
             child: SingleChildScrollView(
               physics: const BouncingScrollPhysics(),
               child: LayoutBuilder(

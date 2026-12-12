@@ -169,8 +169,7 @@ class _DispatchTableListState extends State<DispatchTableList> {
           const Divider(color: AppColors.border, thickness: 1, height: 1),
 
           // Scrollable Table Area
-          ConstrainedBox(
-            constraints: const BoxConstraints(maxHeight: 480),
+          Expanded(
             child: SingleChildScrollView(
               physics: const BouncingScrollPhysics(),
               child: LayoutBuilder(
