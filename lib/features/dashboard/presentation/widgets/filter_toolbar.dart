@@ -2,24 +2,50 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_assets.dart';
+import '../../../../core/widgets/searchable_filter_dialog.dart';
 import '../../../executive/presentation/widgets/executive_id_entry_field.dart';
 
 class FilterToolbar extends StatelessWidget {
-  final String selectedLocation;
+  final String selectedDateRange;
+  final String selectedCountry;
+  final String selectedState;
+  final String selectedDistrict;
+  final String selectedArea;
   final String selectedStatus;
-  final ValueChanged<String> onLocationChanged;
-  final ValueChanged<String> onStatusChanged;
+  final bool isFilterActive;
+  final ValueChanged<String>? onDateRangeChanged;
+  final ValueChanged<String>? onCountryChanged;
+  final ValueChanged<String>? onStateChanged;
+  final ValueChanged<String>? onDistrictChanged;
+  final ValueChanged<String>? onAreaChanged;
+  final ValueChanged<String>? onStatusChanged;
+  final VoidCallback? onResetPressed;
   final ValueChanged<String>? onExecutiveIdSubmitted;
   final VoidCallback onAddExecutivePressed;
 
+  // Backward compatibility constructor fields
+  final String? selectedLocation;
+
   const FilterToolbar({
     super.key,
-    required this.selectedLocation,
-    required this.selectedStatus,
-    required this.onLocationChanged,
-    required this.onStatusChanged,
+    this.selectedDateRange = 'Dec 24 - Dec 31',
+    this.selectedCountry = 'All Country',
+    this.selectedState = 'All State',
+    this.selectedDistrict = 'All District',
+    this.selectedArea = 'All Area',
+    this.selectedStatus = 'All Status',
+    this.isFilterActive = false,
+    this.onDateRangeChanged,
+    this.onCountryChanged,
+    this.onStateChanged,
+    this.onDistrictChanged,
+    this.onAreaChanged,
+    this.onStatusChanged,
+    this.onResetPressed,
     this.onExecutiveIdSubmitted,
     required this.onAddExecutivePressed,
+    this.selectedLocation,
+    ValueChanged<String>? onLocationChanged,
   });
 
   @override
@@ -27,133 +53,191 @@ class FilterToolbar extends StatelessWidget {
     final screenWidth = MediaQuery.of(context).size.width;
     final isMobile = screenWidth < 600;
 
-    final locations = [
-      'All Locations',
-      'Anna Nagar, Chennai',
-      'Royapettah, Chennai',
-      'Velachery, Chennai',
+    final dateRanges = [
+      'Dec 24 - Dec 31',
+      'Today',
+      'Yesterday',
+      'Last 7 Days',
+      'This Month',
+      'Custom Range',
+    ];
+
+    final countries = [
+      'All Country',
+      'India',
+      'Saudi Arabia',
+      'UAE',
+      'Kuwait',
+      'Qatar',
+      'Oman',
+    ];
+
+    final statesList = [
+      'All State',
+      'Tamil Nadu',
+      'Kerala',
+      'Karnataka',
+      'Maharashtra',
+      'Telangana',
+    ];
+
+    final districts = [
+      'All District',
+      'Chennai',
+      'Madurai',
+      'Coimbatore',
+      'Trichy',
+      'Salem',
+    ];
+
+    final areas = [
+      'All Area',
+      'Anna Nagar',
+      'Royapettah',
+      'T. Nagar',
+      'Mylapore',
+      'Velachery',
     ];
 
     final statuses = [
       'All Status',
       'Active',
       'Inactive',
+      'In Hand',
+      'Sold',
+      'Maintenance',
+      'Online',
+      'Offline',
     ];
 
-    final filterRow = Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        // Date Range
-        Container(
-          height: 34,
-          padding: const EdgeInsets.symmetric(horizontal: 10),
-          decoration: BoxDecoration(
-            color: AppColors.surface,
-            borderRadius: BorderRadius.circular(6),
-            border: Border.all(color: AppColors.border),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              SvgPicture.asset(
-                AppAssets.calendar,
-                width: 14,
-                height: 14,
-                placeholderBuilder: (context) => const Icon(
-                  Icons.calendar_today_outlined,
-                  size: 14,
-                  color: AppColors.textSecondary,
-                ),
-              ),
-              const SizedBox(width: 6),
-              const Text(
-                'Dec 24 - Dec 31',
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w500,
-                  color: AppColors.textPrimary,
-                ),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(width: 8),
+    final currentArea = selectedArea != 'All Area'
+        ? selectedArea
+        : (selectedLocation != null && selectedLocation != 'All Locations'
+            ? selectedLocation!
+            : 'All Area');
 
-        // Location Dropdown
-        Container(
-          height: 34,
-          padding: const EdgeInsets.symmetric(horizontal: 10),
-          decoration: BoxDecoration(
-            color: AppColors.surface,
-            borderRadius: BorderRadius.circular(6),
-            border: Border.all(color: AppColors.border),
+    final filterRow = SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      physics: const BouncingScrollPhysics(),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          // 1. Date Range Filter Pill
+          _buildPill(
+            context: context,
+            title: 'Date Range',
+            selectedValue: selectedDateRange,
+            options: dateRanges,
+            onSelected: (val) {
+              if (onDateRangeChanged != null) onDateRangeChanged!(val);
+            },
+            iconAsset: AppAssets.calendar,
+            fallbackIcon: Icons.calendar_today_outlined,
           ),
-          child: DropdownButtonHideUnderline(
-            child: DropdownButton<String>(
-              value: locations.contains(selectedLocation)
-                  ? selectedLocation
-                  : locations.first,
-              icon: Padding(
-                padding: const EdgeInsets.only(left: 6),
-                child: SvgPicture.asset(
-                  AppAssets.chevronDown,
-                  width: 12,
-                  height: 12,
-                ),
-              ),
-              style: const TextStyle(
-                fontSize: 12,
-                color: AppColors.textPrimary,
-                fontWeight: FontWeight.w500,
-              ),
-              onChanged: (val) {
-                if (val != null) onLocationChanged(val);
-              },
-              items: locations.map((loc) {
-                return DropdownMenuItem(value: loc, child: Text(loc));
-              }).toList(),
-            ),
-          ),
-        ),
-        const SizedBox(width: 8),
+          const SizedBox(width: 8),
 
-        // Status Dropdown
-        Container(
-          height: 34,
-          padding: const EdgeInsets.symmetric(horizontal: 10),
-          decoration: BoxDecoration(
-            color: AppColors.surface,
-            borderRadius: BorderRadius.circular(6),
-            border: Border.all(color: AppColors.border),
+          // 2. Country Filter Pill
+          _buildPill(
+            context: context,
+            title: 'Country',
+            selectedValue: selectedCountry,
+            options: countries,
+            onSelected: (val) {
+              if (onCountryChanged != null) onCountryChanged!(val);
+            },
+            fallbackIcon: Icons.public_outlined,
           ),
-          child: DropdownButtonHideUnderline(
-            child: DropdownButton<String>(
-              value: statuses.contains(selectedStatus)
-                  ? selectedStatus
-                  : statuses.first,
-              icon: Padding(
-                padding: const EdgeInsets.only(left: 6),
-                child: SvgPicture.asset(
-                  AppAssets.chevronDown,
-                  width: 12,
-                  height: 12,
+          const SizedBox(width: 8),
+
+          // 3. State Filter Pill
+          _buildPill(
+            context: context,
+            title: 'State',
+            selectedValue: selectedState,
+            options: statesList,
+            onSelected: (val) {
+              if (onStateChanged != null) onStateChanged!(val);
+            },
+            fallbackIcon: Icons.map_outlined,
+          ),
+          const SizedBox(width: 8),
+
+          // 4. District Filter Pill
+          _buildPill(
+            context: context,
+            title: 'District',
+            selectedValue: selectedDistrict,
+            options: districts,
+            onSelected: (val) {
+              if (onDistrictChanged != null) onDistrictChanged!(val);
+            },
+            fallbackIcon: Icons.location_city_outlined,
+          ),
+          const SizedBox(width: 8),
+
+          // 5. Area Filter Pill
+          _buildPill(
+            context: context,
+            title: 'Area',
+            selectedValue: currentArea,
+            options: areas,
+            onSelected: (val) {
+              if (onAreaChanged != null) {
+                onAreaChanged!(val);
+              }
+            },
+            fallbackIcon: Icons.place_outlined,
+          ),
+          const SizedBox(width: 8),
+
+          // 6. Status Filter Pill
+          _buildPill(
+            context: context,
+            title: 'Status',
+            selectedValue: selectedStatus,
+            options: statuses,
+            onSelected: (val) {
+              if (onStatusChanged != null) onStatusChanged!(val);
+            },
+            fallbackIcon: Icons.sell_outlined,
+          ),
+
+          // 🔄 Dynamic RESET Button (Appears when any filter is active)
+          if (isFilterActive ||
+              selectedDateRange != 'Dec 24 - Dec 31' ||
+              selectedCountry != 'All Country' ||
+              selectedState != 'All State' ||
+              selectedDistrict != 'All District' ||
+              currentArea != 'All Area' ||
+              selectedStatus != 'All Status') ...[
+            const SizedBox(width: 8),
+            SizedBox(
+              height: 34,
+              child: TextButton.icon(
+                onPressed: onResetPressed,
+                style: TextButton.styleFrom(
+                  foregroundColor: AppColors.errorText,
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(6),
+                    side: const BorderSide(color: AppColors.errorBg, width: 1),
+                  ),
+                  backgroundColor: AppColors.errorBg,
+                ),
+                icon: const Icon(Icons.refresh_rounded, size: 14),
+                label: const Text(
+                  'RESET',
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: 0.3,
+                  ),
                 ),
               ),
-              style: const TextStyle(
-                fontSize: 12,
-                color: AppColors.textPrimary,
-                fontWeight: FontWeight.w500,
-              ),
-              onChanged: (val) {
-                if (val != null) onStatusChanged(val);
-              },
-              items: statuses.map((st) {
-                return DropdownMenuItem(value: st, child: Text(st));
-              }).toList(),
             ),
-          ),
-        ),
-      ],
+          ],
+        ],
+      ),
     );
 
     final actionWidget = onExecutiveIdSubmitted != null
@@ -166,11 +250,7 @@ class FilterToolbar extends StatelessWidget {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            physics: const BouncingScrollPhysics(),
-            child: filterRow,
-          ),
+          filterRow,
           const SizedBox(height: 10),
           actionWidget,
         ],
@@ -180,9 +260,94 @@ class FilterToolbar extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        filterRow,
+        Expanded(child: filterRow),
+        const SizedBox(width: 12),
         actionWidget,
       ],
+    );
+  }
+
+  Widget _buildPill({
+    required BuildContext context,
+    required String title,
+    required String selectedValue,
+    required List<String> options,
+    required ValueChanged<String> onSelected,
+    String? iconAsset,
+    IconData? fallbackIcon,
+  }) {
+    final isDefault = selectedValue == options.first;
+
+    return Container(
+      height: 34,
+      decoration: BoxDecoration(
+        color: isDefault ? AppColors.surface : AppColors.primaryLight,
+        borderRadius: BorderRadius.circular(6),
+        border: Border.all(
+          color: isDefault ? AppColors.border : AppColors.primary,
+          width: isDefault ? 1 : 1.2,
+        ),
+      ),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: () async {
+            final result = await SearchableFilterDialog.show(
+              context: context,
+              title: title,
+              options: options,
+              selectedOption: selectedValue,
+            );
+            if (result != null) {
+              onSelected(result);
+            }
+          },
+          borderRadius: BorderRadius.circular(6),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (iconAsset != null) ...[
+                  SvgPicture.asset(
+                    iconAsset,
+                    width: 14,
+                    height: 14,
+                    colorFilter: ColorFilter.mode(
+                      isDefault ? AppColors.textSecondary : AppColors.primary,
+                      BlendMode.srcIn,
+                    ),
+                    placeholderBuilder: (context) => Icon(
+                      fallbackIcon ?? Icons.filter_alt_outlined,
+                      size: 14,
+                      color: isDefault ? AppColors.textSecondary : AppColors.primary,
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                ],
+                Text(
+                  selectedValue,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: isDefault ? FontWeight.w500 : FontWeight.bold,
+                    color: isDefault ? AppColors.textPrimary : AppColors.primary,
+                  ),
+                ),
+                const SizedBox(width: 6),
+                SvgPicture.asset(
+                  AppAssets.chevronDown,
+                  width: 12,
+                  height: 12,
+                  colorFilter: ColorFilter.mode(
+                    isDefault ? AppColors.textSecondary : AppColors.primary,
+                    BlendMode.srcIn,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

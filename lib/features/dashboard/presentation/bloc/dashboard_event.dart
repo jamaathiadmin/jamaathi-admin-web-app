@@ -9,6 +9,31 @@ abstract class DashboardEvent extends Equatable {
 
 class LoadDashboardDataEvent extends DashboardEvent {}
 
+class FilterDashboardData extends DashboardEvent {
+  final String? dateRange;
+  final String? country;
+  final String? state;
+  final String? district;
+  final String? area;
+  final String? status;
+  final String? search;
+
+  const FilterDashboardData({
+    this.dateRange,
+    this.country,
+    this.state,
+    this.district,
+    this.area,
+    this.status,
+    this.search,
+  });
+
+  @override
+  List<Object?> get props => [dateRange, country, state, district, area, status, search];
+}
+
+class ResetDashboardFiltersEvent extends DashboardEvent {}
+
 class FilterChangedEvent extends DashboardEvent {
   final String? search;
   final String? location;

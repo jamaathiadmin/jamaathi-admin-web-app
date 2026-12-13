@@ -9,6 +9,8 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
 
   DashboardBloc({required this.repository}) : super(DashboardInitialState()) {
     on<LoadDashboardDataEvent>(_onLoadDashboardData);
+    on<FilterDashboardData>(_onFilterDashboardData);
+    on<ResetDashboardFiltersEvent>(_onResetDashboardFilters);
     on<FilterChangedEvent>(_onFilterChanged);
     on<AddExecutiveSubmittedEvent>(_onAddExecutiveSubmitted);
   }
@@ -37,6 +39,42 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
     }
   }
 
+  void _onFilterDashboardData(
+    FilterDashboardData event,
+    Emitter<DashboardState> emit,
+  ) {
+    if (state is DashboardLoadedState) {
+      final current = state as DashboardLoadedState;
+      emit(current.copyWith(
+        selectedDateRange: event.dateRange ?? current.selectedDateRange,
+        selectedCountry: event.country ?? current.selectedCountry,
+        selectedState: event.state ?? current.selectedState,
+        selectedDistrict: event.district ?? current.selectedDistrict,
+        selectedArea: event.area ?? current.selectedArea,
+        selectedStatus: event.status ?? current.selectedStatus,
+        searchQuery: event.search ?? current.searchQuery,
+      ));
+    }
+  }
+
+  void _onResetDashboardFilters(
+    ResetDashboardFiltersEvent event,
+    Emitter<DashboardState> emit,
+  ) {
+    if (state is DashboardLoadedState) {
+      final current = state as DashboardLoadedState;
+      emit(current.copyWith(
+        selectedDateRange: 'Dec 24 - Dec 31',
+        selectedCountry: 'All Country',
+        selectedState: 'All State',
+        selectedDistrict: 'All District',
+        selectedArea: 'All Area',
+        selectedStatus: 'All Status',
+        searchQuery: '',
+      ));
+    }
+  }
+
   void _onFilterChanged(
     FilterChangedEvent event,
     Emitter<DashboardState> emit,
@@ -45,7 +83,9 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
       final current = state as DashboardLoadedState;
       emit(current.copyWith(
         searchQuery: event.search ?? current.searchQuery,
-        selectedLocation: event.location ?? current.selectedLocation,
+        selectedArea: event.location != null
+            ? (event.location == 'All Locations' ? 'All Area' : event.location)
+            : current.selectedArea,
         selectedStatus: event.status ?? current.selectedStatus,
       ));
     }

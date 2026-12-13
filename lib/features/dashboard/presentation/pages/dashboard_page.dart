@@ -5,6 +5,8 @@ import '../../../../core/utils/app_navigation.dart';
 import '../../../../core/utils/date_formatter.dart';
 import '../../../../core/widgets/shimmer_loading.dart';
 import '../../../auth/presentation/pages/login_page.dart';
+import '../../../auth/presentation/bloc/auth_bloc.dart';
+import '../../../auth/presentation/bloc/auth_event.dart';
 import '../../../masjid/presentation/bloc/masjid_bloc.dart';
 import '../../../masjid/presentation/bloc/masjid_event.dart';
 import '../../../masjid/presentation/pages/masjid_detail_page.dart';
@@ -41,8 +43,41 @@ class _DashboardPageState extends State<DashboardPage> {
   }
 
   void _handleLogout() {
-    Navigator.of(context).pushReplacement(
-      MaterialPageRoute(builder: (context) => const LoginPage()),
+    showDialog(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        title: const Text(
+          'Confirm Log Out',
+          style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+        ),
+        content: const Text(
+          'Are you sure you want to log out of Jamaath Management?',
+          style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text('Cancel', style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              Navigator.of(dialogContext).pop();
+              context.read<AuthBloc>().add(SignOutRequestedEvent());
+              Navigator.of(context).pushAndRemoveUntil(
+                MaterialPageRoute(builder: (context) => const LoginPage()),
+                (route) => false,
+              );
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.error,
+              foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+            ),
+            child: const Text('Log Out', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+          ),
+        ],
+      ),
     );
   }
 
@@ -129,7 +164,7 @@ class _DashboardPageState extends State<DashboardPage> {
                       isDesktop ? null : () => _scaffoldKey.currentState?.openDrawer(),
                   onSearchChanged: (q) {
                     context.read<DashboardBloc>().add(
-                          FilterChangedEvent(search: q.trim()),
+                          FilterDashboardData(search: q.trim()),
                         );
                   },
                   onLogout: _handleLogout,
@@ -146,13 +181,13 @@ class _DashboardPageState extends State<DashboardPage> {
                               m.name.toLowerCase().contains(state.searchQuery.toLowerCase()) ||
                               m.location.toLowerCase().contains(state.searchQuery.toLowerCase());
 
-                          final matchesLoc = state.selectedLocation == 'All Locations' ||
-                              m.location.contains(state.selectedLocation);
+                          final matchesArea = state.selectedArea == 'All Area' ||
+                              m.location.contains(state.selectedArea);
 
                           final matchesStat = state.selectedStatus == 'All Status' ||
                               m.status.toLowerCase() == state.selectedStatus.toLowerCase();
 
-                          return matchesQuery && matchesLoc && matchesStat;
+                          return matchesQuery && matchesArea && matchesStat;
                         }).toList();
 
                         final recentTableWidget = RecentAddedTable(
@@ -160,7 +195,7 @@ class _DashboardPageState extends State<DashboardPage> {
                           onSelectMasjid: (m) => _openMasjidDetail(m.id),
                           onSearch: (q) {
                             context.read<DashboardBloc>().add(
-                                  FilterChangedEvent(search: q.trim()),
+                                  FilterDashboardData(search: q.trim()),
                                 );
                           },
                           onExport: () {
@@ -186,18 +221,48 @@ class _DashboardPageState extends State<DashboardPage> {
                             final contentColumn = Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                // Filter Toolbar
+                                // 1. Dashboard Filter UI Toolbar (6 Filter Pills + Dynamic RESET + Searchable Dialog)
                                 FilterToolbar(
-                                  selectedLocation: state.selectedLocation,
+                                  selectedDateRange: state.selectedDateRange,
+                                  selectedCountry: state.selectedCountry,
+                                  selectedState: state.selectedState,
+                                  selectedDistrict: state.selectedDistrict,
+                                  selectedArea: state.selectedArea,
                                   selectedStatus: state.selectedStatus,
-                                  onLocationChanged: (loc) {
+                                  isFilterActive: state.isFilterActive,
+                                  onDateRangeChanged: (val) {
                                     context.read<DashboardBloc>().add(
-                                          FilterChangedEvent(location: loc),
+                                          FilterDashboardData(dateRange: val),
                                         );
                                   },
-                                  onStatusChanged: (st) {
+                                  onCountryChanged: (val) {
                                     context.read<DashboardBloc>().add(
-                                          FilterChangedEvent(status: st),
+                                          FilterDashboardData(country: val),
+                                        );
+                                  },
+                                  onStateChanged: (val) {
+                                    context.read<DashboardBloc>().add(
+                                          FilterDashboardData(state: val),
+                                        );
+                                  },
+                                  onDistrictChanged: (val) {
+                                    context.read<DashboardBloc>().add(
+                                          FilterDashboardData(district: val),
+                                        );
+                                  },
+                                  onAreaChanged: (val) {
+                                    context.read<DashboardBloc>().add(
+                                          FilterDashboardData(area: val),
+                                        );
+                                  },
+                                  onStatusChanged: (val) {
+                                    context.read<DashboardBloc>().add(
+                                          FilterDashboardData(status: val),
+                                        );
+                                  },
+                                  onResetPressed: () {
+                                    context.read<DashboardBloc>().add(
+                                          ResetDashboardFiltersEvent(),
                                         );
                                   },
                                   onExecutiveIdSubmitted: _openExecutiveDetail,

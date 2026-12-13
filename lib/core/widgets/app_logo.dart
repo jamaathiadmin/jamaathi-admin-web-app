@@ -17,7 +17,7 @@ class AppLogo extends StatelessWidget {
     if (isForDarkBackground) {
       return Container(
         height: 44,
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(22),
@@ -32,7 +32,7 @@ class AppLogo extends StatelessWidget {
         child: Center(
           child: Image.asset(
             AppAssets.logo,
-            height: height > 0 ? height : 24,
+            height: (height * 1.2).clamp(26.0, 36.0),
             fit: BoxFit.contain,
             errorBuilder: (context, error, stackTrace) => _buildLogoContent(),
           ),

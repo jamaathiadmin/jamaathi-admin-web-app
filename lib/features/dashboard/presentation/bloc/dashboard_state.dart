@@ -21,7 +21,11 @@ class DashboardLoadedState extends DashboardState {
   final List<MonthlyStats> monthlyStats;
   final List<MasjidRecord> masjidRecords;
   final String searchQuery;
-  final String selectedLocation;
+  final String selectedDateRange;
+  final String selectedCountry;
+  final String selectedState;
+  final String selectedDistrict;
+  final String selectedArea;
   final String selectedStatus;
 
   const DashboardLoadedState({
@@ -30,9 +34,25 @@ class DashboardLoadedState extends DashboardState {
     required this.monthlyStats,
     required this.masjidRecords,
     this.searchQuery = '',
-    this.selectedLocation = 'All Locations',
+    this.selectedDateRange = 'Dec 24 - Dec 31',
+    this.selectedCountry = 'All Country',
+    this.selectedState = 'All State',
+    this.selectedDistrict = 'All District',
+    this.selectedArea = 'All Area',
     this.selectedStatus = 'All Status',
   });
+
+  bool get isFilterActive =>
+      selectedDateRange != 'Dec 24 - Dec 31' ||
+      selectedCountry != 'All Country' ||
+      selectedState != 'All State' ||
+      selectedDistrict != 'All District' ||
+      selectedArea != 'All Area' ||
+      selectedStatus != 'All Status' ||
+      searchQuery.isNotEmpty;
+
+  // Backward compatibility alias for location
+  String get selectedLocation => selectedArea == 'All Area' ? 'All Locations' : selectedArea;
 
   DashboardLoadedState copyWith({
     DashboardMetrics? metrics,
@@ -40,7 +60,11 @@ class DashboardLoadedState extends DashboardState {
     List<MonthlyStats>? monthlyStats,
     List<MasjidRecord>? masjidRecords,
     String? searchQuery,
-    String? selectedLocation,
+    String? selectedDateRange,
+    String? selectedCountry,
+    String? selectedState,
+    String? selectedDistrict,
+    String? selectedArea,
     String? selectedStatus,
   }) {
     return DashboardLoadedState(
@@ -49,7 +73,11 @@ class DashboardLoadedState extends DashboardState {
       monthlyStats: monthlyStats ?? this.monthlyStats,
       masjidRecords: masjidRecords ?? this.masjidRecords,
       searchQuery: searchQuery ?? this.searchQuery,
-      selectedLocation: selectedLocation ?? this.selectedLocation,
+      selectedDateRange: selectedDateRange ?? this.selectedDateRange,
+      selectedCountry: selectedCountry ?? this.selectedCountry,
+      selectedState: selectedState ?? this.selectedState,
+      selectedDistrict: selectedDistrict ?? this.selectedDistrict,
+      selectedArea: selectedArea ?? this.selectedArea,
       selectedStatus: selectedStatus ?? this.selectedStatus,
     );
   }
@@ -61,7 +89,11 @@ class DashboardLoadedState extends DashboardState {
         monthlyStats,
         masjidRecords,
         searchQuery,
-        selectedLocation,
+        selectedDateRange,
+        selectedCountry,
+        selectedState,
+        selectedDistrict,
+        selectedArea,
         selectedStatus,
       ];
 }
